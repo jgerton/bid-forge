@@ -205,6 +205,60 @@ describe('getAdapter', () => {
   });
 });
 
+describe('MODEL_PROVIDER env var switching', () => {
+  it('defaults to mock when MODEL_PROVIDER is not set', () => {
+    const origProvider = process.env.MODEL_PROVIDER;
+    delete process.env.MODEL_PROVIDER;
+    const adapter = getAdapter();
+    expect(adapter).toBeInstanceOf(MockAdapter);
+    if (origProvider) process.env.MODEL_PROVIDER = origProvider;
+  });
+
+  it('uses MODEL_PROVIDER env var when no argument passed', () => {
+    const origProvider = process.env.MODEL_PROVIDER;
+    const origKey = process.env.ANTHROPIC_API_KEY;
+    process.env.MODEL_PROVIDER = 'anthropic';
+    process.env.ANTHROPIC_API_KEY = 'test-key';
+
+    const adapter = getAdapter();
+    expect(adapter).toBeInstanceOf(AnthropicAdapter);
+    expect(adapter.provider).toBe('anthropic');
+
+    if (origProvider) {
+      process.env.MODEL_PROVIDER = origProvider;
+    } else {
+      delete process.env.MODEL_PROVIDER;
+    }
+    if (origKey) {
+      process.env.ANTHROPIC_API_KEY = origKey;
+    } else {
+      delete process.env.ANTHROPIC_API_KEY;
+    }
+  });
+
+  it('explicit argument overrides MODEL_PROVIDER env var', () => {
+    const origProvider = process.env.MODEL_PROVIDER;
+    const origKey = process.env.ANTHROPIC_API_KEY;
+    process.env.MODEL_PROVIDER = 'anthropic';
+    process.env.ANTHROPIC_API_KEY = 'test-key';
+
+    const adapter = getAdapter('mock');
+    expect(adapter).toBeInstanceOf(MockAdapter);
+    expect(adapter.provider).toBe('mock');
+
+    if (origProvider) {
+      process.env.MODEL_PROVIDER = origProvider;
+    } else {
+      delete process.env.MODEL_PROVIDER;
+    }
+    if (origKey) {
+      process.env.ANTHROPIC_API_KEY = origKey;
+    } else {
+      delete process.env.ANTHROPIC_API_KEY;
+    }
+  });
+});
+
 describe('OpenAIAdapter', () => {
   it('throws when no API key provided', () => {
     const origKey = process.env.OPENAI_API_KEY;
