@@ -1,0 +1,137 @@
+import { describe, it, expect, vi } from 'vitest';
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import BidPreview from '../src/components/BidPreview';
+import type { BidResponse } from '../src/types';
+
+const mockBid: BidResponse = {
+  id: 'test-123',
+  model_used: 'mock',
+  created_at: '2026-02-14T00:00:00Z',
+  input: {
+    project_type: 'Kitchen Remodel',
+    project_description: 'Full kitchen renovation',
+    project_location: 'Anchorage, AK',
+    square_footage: 200,
+    room_count: 1,
+    start_date: '2026-06-01',
+    contractor_name: 'Alaska Builders LLC',
+    contractor_license: 'AK-12345',
+    contractor_phone: '907-555-1234',
+    contractor_email: 'builder@example.com',
+    contractor_address: '123 Main St, Anchorage, AK',
+    client_name: 'John Doe',
+    property_address: '456 Elm St, Wasilla, AK',
+  },
+  output: {
+    bid_number: 'BID-2026-001',
+    bid_date: '2026-02-14',
+    valid_until: '2026-03-14',
+    contractor: {
+      company_name: 'Alaska Builders LLC',
+      license_number: 'AK-12345',
+      phone: '907-555-1234',
+      email: 'builder@example.com',
+      address: '123 Main St, Anchorage, AK',
+    },
+    client: {
+      name: 'John Doe',
+      property_address: '456 Elm St, Wasilla, AK',
+    },
+    project: {
+      title: 'Kitchen Remodel - John Doe Residence',
+      type: 'Kitchen Remodel',
+      description: 'Full kitchen renovation',
+      location: 'Anchorage, AK',
+      square_footage: 200,
+      estimated_start: '2026-06-01',
+      estimated_completion: '2026-08-01',
+      estimated_duration_weeks: 8,
+    },
+    scope_of_work: ['Demo existing kitchen', 'Install new cabinets'],
+    line_items: [
+      {
+        category: 'Materials',
+        description: 'Kitchen cabinets',
+        quantity: 12,
+        unit: 'each',
+        unit_cost: 450,
+        total: 5400,
+      },
+      {
+        category: 'Labor',
+        description: 'Cabinet installation',
+        quantity: 40,
+        unit: 'hours',
+        unit_cost: 85,
+        total: 3400,
+      },
+    ],
+    cost_summary: {
+      subtotal_materials: 5400,
+      subtotal_labor: 3400,
+      subtotal_permits: 500,
+      contingency_percent: 10,
+      contingency_amount: 930,
+      total: 10230,
+    },
+    payment_schedule: [
+      { milestone: 'Deposit', percent: 30, amount: 3069, due: 'Upon signing' },
+      { milestone: 'Completion', percent: 70, amount: 7161, due: 'Upon completion' },
+    ],
+    timeline: [
+      { phase: 'Demo', duration_weeks: 1, description: 'Remove existing kitchen' },
+      { phase: 'Install', duration_weeks: 4, description: 'Install cabinets and fixtures' },
+    ],
+    exclusions: ['Appliance purchase'],
+    alaska_considerations: ['Winter shipping surcharges may apply'],
+    terms_and_conditions: ['Payment due within 30 days'],
+    warranty: {
+      workmanship_years: 2,
+      materials: 'Manufacturer warranty applies',
+    },
+    acceptance: {
+      signature_line_client: true,
+      signature_line_contractor: true,
+      date_line: true,
+    },
+  },
+};
+
+describe('BidPreview', () => {
+  it('renders bid document with line items', () => {
+    render(<BidPreview bid={mockBid} />);
+
+    // Check project title
+    expect(screen.getByText('Kitchen Remodel - John Doe Residence')).toBeInTheDocument();
+
+    // Check line items rendered
+    expect(screen.getByText('Kitchen cabinets')).toBeInTheDocument();
+    expect(screen.getByText('Cabinet installation')).toBeInTheDocument();
+
+    // Check contractor info
+    expect(screen.getByText('Alaska Builders LLC')).toBeInTheDocument();
+
+    // Check client info
+    expect(screen.getByText('John Doe')).toBeInTheDocument();
+  });
+
+  it('displays total amount correctly', () => {
+    render(<BidPreview bid={mockBid} />);
+
+    const totalEl = screen.getByTestId('total-amount');
+    expect(totalEl).toHaveTextContent('$10,230');
+  });
+
+  it('shows PDF download button', async () => {
+    const user = userEvent.setup();
+    const onDownloadPdf = vi.fn();
+    render(<BidPreview bid={mockBid} onDownloadPdf={onDownloadPdf} />);
+
+    const pdfButton = screen.getByRole('button', { name: /download pdf/i });
+    expect(pdfButton).toBeInTheDocument();
+
+    await user.click(pdfButton);
+    expect(onDownloadPdf).toHaveBeenCalledTimes(1);
+  });
+});
