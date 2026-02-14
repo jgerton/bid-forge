@@ -1,5 +1,6 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { MockAdapter, getAdapter } from '../src/adapters/index.js';
+import { AnthropicAdapter } from '../src/adapters/anthropic.js';
 import type { BidRequest } from '../src/types.js';
 
 const sampleRequest: BidRequest = {
@@ -16,6 +17,66 @@ const sampleRequest: BidRequest = {
   contractor_address: '123 Main St, Wasilla, AK 99654',
   client_name: 'John Doe',
   property_address: '456 Elm St, Wasilla, AK 99654',
+};
+
+const mockBidResponse = {
+  bid: {
+    bid_number: 'BF-2026-0001',
+    bid_date: '2026-02-14',
+    valid_until: '2026-03-16',
+    contractor: {
+      company_name: 'Test Contractor LLC',
+      license_number: 'AK-12345',
+      phone: '907-555-1234',
+      email: 'test@example.com',
+      address: '123 Main St, Wasilla, AK 99654',
+    },
+    client: { name: 'John Doe', property_address: '456 Elm St, Wasilla, AK 99654' },
+    project: {
+      title: 'Kitchen Remodel — 456 Elm St, Wasilla',
+      type: 'Kitchen Remodel',
+      description: 'Full kitchen remodel.',
+      location: 'Wasilla, AK',
+      square_footage: 200,
+      estimated_start: '2026-05-01',
+      estimated_completion: '2026-07-15',
+      estimated_duration_weeks: 10,
+    },
+    scope_of_work: ['Remove existing kitchen fixtures'],
+    line_items: [
+      {
+        category: 'Demolition',
+        description: 'Remove existing fixtures',
+        quantity: 1,
+        unit: 'lot',
+        unit_cost: 3000,
+        total: 3000,
+      },
+    ],
+    cost_summary: {
+      subtotal_materials: 8000,
+      subtotal_labor: 6000,
+      subtotal_permits: 800,
+      contingency_percent: 10,
+      contingency_amount: 1480,
+      total: 16280,
+    },
+    payment_schedule: [
+      { milestone: 'Deposit', percent: 10, amount: 1628, due: 'Upon signing' },
+    ],
+    timeline: [
+      { phase: 'Demolition', duration_weeks: 1, description: 'Remove fixtures' },
+    ],
+    exclusions: ['Appliance purchase'],
+    alaska_considerations: ['Material lead times 2-4 weeks'],
+    terms_and_conditions: ['Bid valid for 30 days.'],
+    warranty: { workmanship_years: 1, materials: 'Per manufacturer warranty' },
+    acceptance: {
+      signature_line_client: true,
+      signature_line_contractor: true,
+      date_line: true,
+    },
+  },
 };
 
 describe('MockAdapter', () => {
@@ -47,6 +108,64 @@ describe('MockAdapter', () => {
   });
 });
 
+describe('AnthropicAdapter', () => {
+  it('throws when no API key provided', () => {
+    const origKey = process.env.ANTHROPIC_API_KEY;
+    delete process.env.ANTHROPIC_API_KEY;
+    expect(() => new AnthropicAdapter()).toThrow('ANTHROPIC_API_KEY is required');
+    if (origKey) process.env.ANTHROPIC_API_KEY = origKey;
+  });
+
+  it('calls SDK with correct prompt and parses response', async () => {
+    const mockCreate = vi.fn().mockResolvedValue({
+      content: [{ type: 'text', text: JSON.stringify(mockBidResponse) }],
+    });
+
+    const adapter = new AnthropicAdapter('test-key');
+    // Mock the client's messages.create method
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    (adapter as any).client = { messages: { create: mockCreate } };
+
+    const bid = await adapter.generateBid(sampleRequest);
+
+    expect(mockCreate).toHaveBeenCalledOnce();
+    const callArgs = mockCreate.mock.calls[0][0];
+    expect(callArgs.model).toBe('claude-sonnet-4-5-20250929');
+    expect(callArgs.system).toContain('BidForge');
+    expect(callArgs.messages[0].role).toBe('user');
+    expect(callArgs.messages[0].content).toContain('Kitchen Remodel');
+
+    expect(bid.bid_number).toBe('BF-2026-0001');
+    expect(bid.contractor.company_name).toBe('Test Contractor LLC');
+    expect(bid.line_items).toHaveLength(1);
+    expect(bid.cost_summary.total).toBe(16280);
+  });
+
+  it('handles malformed response', async () => {
+    const mockCreate = vi.fn().mockResolvedValue({
+      content: [{ type: 'text', text: '{"invalid": true}' }],
+    });
+
+    const adapter = new AnthropicAdapter('test-key');
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    (adapter as any).client = { messages: { create: mockCreate } };
+
+    await expect(adapter.generateBid(sampleRequest)).rejects.toThrow('Malformed bid document');
+  });
+
+  it('handles empty response content', async () => {
+    const mockCreate = vi.fn().mockResolvedValue({
+      content: [],
+    });
+
+    const adapter = new AnthropicAdapter('test-key');
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    (adapter as any).client = { messages: { create: mockCreate } };
+
+    await expect(adapter.generateBid(sampleRequest)).rejects.toThrow('No text content');
+  });
+});
+
 describe('getAdapter', () => {
   it('returns MockAdapter when provider=mock', () => {
     const adapter = getAdapter('mock');
@@ -58,8 +177,17 @@ describe('getAdapter', () => {
     expect(() => getAdapter('unknown')).toThrow('Unknown model provider: unknown');
   });
 
-  it('throws for anthropic (not yet implemented)', () => {
-    expect(() => getAdapter('anthropic')).toThrow('AnthropicAdapter not yet implemented');
+  it('returns AnthropicAdapter when provider=anthropic and key is set', () => {
+    const origKey = process.env.ANTHROPIC_API_KEY;
+    process.env.ANTHROPIC_API_KEY = 'test-key';
+    const adapter = getAdapter('anthropic');
+    expect(adapter).toBeInstanceOf(AnthropicAdapter);
+    expect(adapter.provider).toBe('anthropic');
+    if (origKey) {
+      process.env.ANTHROPIC_API_KEY = origKey;
+    } else {
+      delete process.env.ANTHROPIC_API_KEY;
+    }
   });
 
   it('throws for openai (not yet implemented)', () => {

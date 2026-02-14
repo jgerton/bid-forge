@@ -86,7 +86,7 @@ Build a working MVP that lets small residential contractors (kitchen/bath/garage
 
 | # | Task | Status | Tests |
 |---|------|--------|-------|
-| 2.1 | Create `AnthropicAdapter` — implements AI adapter interface | ⬜ TODO | Unit test (mocked SDK) |
+| 2.1 | Create `AnthropicAdapter` — implements AI adapter interface | ✅ DONE | Unit test (mocked SDK) |
 | 2.2 | Create `OpenAIAdapter` — implements AI adapter interface | ⬜ TODO | Unit test (mocked SDK) |
 | 2.3 | Build the bid generation prompt template (structured output) | ⬜ TODO | Prompt output validation |
 | 2.4 | Add `MODEL_PROVIDER` env var switching logic | ⬜ TODO | Switching test |
@@ -332,6 +332,7 @@ DB_PATH=./data/bidforge.db
 [2026-02-14 03:49] | 1.7 | Implemented PDF generation + GET /api/bids/:id/pdf | ✅ PASS | 20 tests passing
 [2026-02-14 03:50] | 1.8 | Implemented GET /api/models | ✅ PASS | 21 tests passing
 [2026-02-14 03:50] | GATE | Phase 1 COMPLETE | ✅ ALL PASS | All 8 tasks done, 21 tests pass, all endpoints working with mock data
+[2026-02-14 04:07] | 2.1 | Created AnthropicAdapter + prompt template | ✅ PASS | 25 tests passing (4 new anthropic + prompt builder)
 
 --- LOG END ---
 ```

@@ -1,8 +1,10 @@
 import type { AIAdapter } from './types.js';
 import { MockAdapter } from './mock.js';
+import { AnthropicAdapter } from './anthropic.js';
 
 export type { AIAdapter } from './types.js';
 export { MockAdapter } from './mock.js';
+export { AnthropicAdapter } from './anthropic.js';
 
 export function getAdapter(provider?: string): AIAdapter {
   const selected = provider || process.env.MODEL_PROVIDER || 'mock';
@@ -11,7 +13,7 @@ export function getAdapter(provider?: string): AIAdapter {
     case 'mock':
       return new MockAdapter();
     case 'anthropic':
-      throw new Error('AnthropicAdapter not yet implemented');
+      return new AnthropicAdapter();
     case 'openai':
       throw new Error('OpenAIAdapter not yet implemented');
     default:
