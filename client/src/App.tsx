@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import type { BidRequest, BidResponse } from './types';
-import { createBid, downloadPdf } from './api';
+import type { BidRequest, BidResponse, BidDocument } from './types';
+import { createBid, downloadPdf, updateBid } from './api';
 import BidForm from './components/BidForm';
 import BidPreview from './components/BidPreview';
 import { LoadingState, ErrorState } from './components/LoadingState';
@@ -42,6 +42,17 @@ function App() {
     }
   }
 
+  async function handleSaveBid(updatedOutput: BidDocument) {
+    if (!currentBid) return;
+
+    try {
+      const updated = await updateBid(currentBid.id, updatedOutput);
+      setCurrentBid(updated);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to save changes');
+    }
+  }
+
   function handleNewBid() {
     setCurrentBid(null);
     setError(null);
@@ -76,6 +87,7 @@ function App() {
             bid={currentBid}
             onDownloadPdf={handleDownloadPdf}
             onNewBid={handleNewBid}
+            onSave={handleSaveBid}
           />
         ) : (
           <BidForm

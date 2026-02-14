@@ -1,13 +1,77 @@
-import type { BidResponse } from '../types';
+import { useState } from 'react';
+import type { BidResponse, BidDocument, LineItem } from '../types';
 
 interface BidPreviewProps {
   bid: BidResponse;
   onDownloadPdf?: () => void;
   onNewBid?: () => void;
+  onSave?: (updatedOutput: BidDocument) => void;
 }
 
-function BidPreview({ bid, onDownloadPdf, onNewBid }: BidPreviewProps) {
+function recalculateCostSummary(lineItems: LineItem[], contingencyPercent: number) {
+  const subtotalMaterials = lineItems
+    .filter((i) => !['Permits', 'Contingency'].includes(i.category))
+    .reduce((sum, i) => sum + i.total, 0) * 0.55;
+  const subtotalLabor = lineItems
+    .filter((i) => !['Permits', 'Contingency'].includes(i.category))
+    .reduce((sum, i) => sum + i.total, 0) * 0.45;
+  const subtotalPermits = lineItems
+    .filter((i) => i.category === 'Permits')
+    .reduce((sum, i) => sum + i.total, 0);
+  const subtotal = subtotalMaterials + subtotalLabor + subtotalPermits;
+  const contingencyAmount = Math.round(subtotal * (contingencyPercent / 100));
+  const total = Math.round(subtotal + contingencyAmount);
+
+  return {
+    subtotal_materials: Math.round(subtotalMaterials),
+    subtotal_labor: Math.round(subtotalLabor),
+    subtotal_permits: subtotalPermits,
+    contingency_percent: contingencyPercent,
+    contingency_amount: contingencyAmount,
+    total,
+  };
+}
+
+function BidPreview({ bid, onDownloadPdf, onNewBid, onSave }: BidPreviewProps) {
   const { output } = bid;
+  const [isEditing, setIsEditing] = useState(false);
+  const [editedItems, setEditedItems] = useState<LineItem[]>(output.line_items);
+
+  function handleItemChange(index: number, field: 'quantity' | 'unit_cost', value: string) {
+    const numValue = parseFloat(value) || 0;
+    setEditedItems((prev) => {
+      const updated = [...prev];
+      updated[index] = {
+        ...updated[index],
+        [field]: numValue,
+        total: field === 'quantity'
+          ? numValue * updated[index].unit_cost
+          : updated[index].quantity * numValue,
+      };
+      return updated;
+    });
+  }
+
+  function handleSave() {
+    const costSummary = recalculateCostSummary(
+      editedItems,
+      output.cost_summary.contingency_percent
+    );
+    const updatedOutput: BidDocument = {
+      ...output,
+      line_items: editedItems,
+      cost_summary: costSummary,
+    };
+    onSave?.(updatedOutput);
+    setIsEditing(false);
+  }
+
+  function handleCancelEdit() {
+    setEditedItems(output.line_items);
+    setIsEditing(false);
+  }
+
+  const displayItems = isEditing ? editedItems : output.line_items;
 
   return (
     <div className="bid-preview" role="article" aria-label="Bid Preview">
@@ -51,6 +115,15 @@ function BidPreview({ bid, onDownloadPdf, onNewBid }: BidPreviewProps) {
 
       <section>
         <h3>Line Items</h3>
+        {!isEditing && onSave && (
+          <button onClick={() => setIsEditing(true)}>Edit Line Items</button>
+        )}
+        {isEditing && (
+          <div className="edit-actions">
+            <button onClick={handleSave}>Save Changes</button>
+            <button onClick={handleCancelEdit}>Cancel</button>
+          </div>
+        )}
         <table aria-label="Line Items">
           <thead>
             <tr>
@@ -63,13 +136,39 @@ function BidPreview({ bid, onDownloadPdf, onNewBid }: BidPreviewProps) {
             </tr>
           </thead>
           <tbody>
-            {output.line_items.map((item, i) => (
+            {displayItems.map((item, i) => (
               <tr key={i}>
                 <td>{item.category}</td>
                 <td>{item.description}</td>
-                <td>{item.quantity}</td>
+                <td>
+                  {isEditing ? (
+                    <input
+                      type="number"
+                      value={item.quantity}
+                      onChange={(e) => handleItemChange(i, 'quantity', e.target.value)}
+                      aria-label={`${item.category} quantity`}
+                      min="0"
+                      step="any"
+                    />
+                  ) : (
+                    item.quantity
+                  )}
+                </td>
                 <td>{item.unit}</td>
-                <td>${item.unit_cost.toLocaleString()}</td>
+                <td>
+                  {isEditing ? (
+                    <input
+                      type="number"
+                      value={item.unit_cost}
+                      onChange={(e) => handleItemChange(i, 'unit_cost', e.target.value)}
+                      aria-label={`${item.category} unit cost`}
+                      min="0"
+                      step="any"
+                    />
+                  ) : (
+                    `$${item.unit_cost.toLocaleString()}`
+                  )}
+                </td>
                 <td>${item.total.toLocaleString()}</td>
               </tr>
             ))}

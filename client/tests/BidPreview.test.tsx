@@ -123,6 +123,50 @@ describe('BidPreview', () => {
     expect(totalEl).toHaveTextContent('$10,230');
   });
 
+  it('shows Edit Line Items button when onSave is provided', () => {
+    const onSave = vi.fn();
+    render(<BidPreview bid={mockBid} onSave={onSave} />);
+
+    expect(screen.getByRole('button', { name: /edit line items/i })).toBeInTheDocument();
+  });
+
+  it('enters edit mode and allows modifying quantity', async () => {
+    const user = userEvent.setup();
+    const onSave = vi.fn();
+    render(<BidPreview bid={mockBid} onSave={onSave} />);
+
+    await user.click(screen.getByRole('button', { name: /edit line items/i }));
+
+    // Should now have input fields for quantity
+    const qtyInputs = screen.getAllByRole('spinbutton');
+    expect(qtyInputs.length).toBeGreaterThanOrEqual(2);
+
+    // Modify the first item quantity
+    await user.clear(qtyInputs[0]);
+    await user.type(qtyInputs[0], '20');
+
+    // Click save
+    await user.click(screen.getByRole('button', { name: /save changes/i }));
+
+    expect(onSave).toHaveBeenCalledTimes(1);
+    const savedOutput = onSave.mock.calls[0][0];
+    expect(savedOutput.line_items[0].quantity).toBe(20);
+    expect(savedOutput.line_items[0].total).toBe(20 * 450);
+  });
+
+  it('cancels edit mode without saving', async () => {
+    const user = userEvent.setup();
+    const onSave = vi.fn();
+    render(<BidPreview bid={mockBid} onSave={onSave} />);
+
+    await user.click(screen.getByRole('button', { name: /edit line items/i }));
+    await user.click(screen.getByRole('button', { name: /cancel/i }));
+
+    expect(onSave).not.toHaveBeenCalled();
+    // Should be back to non-edit mode
+    expect(screen.getByRole('button', { name: /edit line items/i })).toBeInTheDocument();
+  });
+
   it('shows PDF download button', async () => {
     const user = userEvent.setup();
     const onDownloadPdf = vi.fn();

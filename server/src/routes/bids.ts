@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import type { Request, Response } from 'express';
 import type Database from 'better-sqlite3';
-import { insertBid, getBidById } from '../db.js';
+import { insertBid, getBidById, updateBidOutput } from '../db.js';
 import { getAdapter } from '../adapters/index.js';
 import { withRetry } from '../adapters/retry.js';
 import { generatePdf } from '../pdf/generator.js';
@@ -66,6 +66,23 @@ export function createBidsRouter(db: Database.Database): Router {
       return;
     }
     res.json(bid);
+  });
+
+  router.put('/:id', (req: Request, res: Response) => {
+    const bid = getBidById(db, req.params.id);
+    if (!bid) {
+      res.status(404).json({ error: 'Bid not found' });
+      return;
+    }
+
+    const updatedOutput = req.body;
+    if (!updatedOutput || !updatedOutput.line_items || !updatedOutput.cost_summary) {
+      res.status(400).json({ error: 'Invalid bid output: missing line_items or cost_summary' });
+      return;
+    }
+
+    const result = updateBidOutput(db, req.params.id, updatedOutput);
+    res.json(result);
   });
 
   router.get('/:id/pdf', async (req: Request, res: Response) => {

@@ -95,6 +95,67 @@ describe('Bid Routes', () => {
     });
   });
 
+  describe('PUT /api/bids/:id', () => {
+    it('updates bid output and returns updated bid', async () => {
+      // Create a bid
+      const createRes = await request(app)
+        .post('/api/bids')
+        .send(validRequest)
+        .expect(201);
+
+      const bid = createRes.body as BidResponse;
+      const updatedOutput = {
+        ...bid.output,
+        line_items: bid.output.line_items.map((item) => ({
+          ...item,
+          quantity: item.quantity * 2,
+          total: item.total * 2,
+        })),
+        cost_summary: {
+          ...bid.output.cost_summary,
+          total: bid.output.cost_summary.total * 2,
+        },
+      };
+
+      const res = await request(app)
+        .put(`/api/bids/${bid.id}`)
+        .send(updatedOutput)
+        .expect(200);
+
+      expect(res.body.output.line_items[0].quantity).toBe(
+        bid.output.line_items[0].quantity * 2
+      );
+      expect(res.body.output.cost_summary.total).toBe(
+        bid.output.cost_summary.total * 2
+      );
+    });
+
+    it('returns 404 for non-existent bid', async () => {
+      const res = await request(app)
+        .put('/api/bids/nonexistent-id')
+        .send({ line_items: [], cost_summary: { total: 0 } })
+        .expect(404);
+
+      expect(res.body.error).toBe('Bid not found');
+    });
+
+    it('returns 400 for invalid bid output', async () => {
+      const createRes = await request(app)
+        .post('/api/bids')
+        .send(validRequest)
+        .expect(201);
+
+      const bid = createRes.body as BidResponse;
+
+      const res = await request(app)
+        .put(`/api/bids/${bid.id}`)
+        .send({ bad: 'data' })
+        .expect(400);
+
+      expect(res.body.error).toContain('Invalid bid output');
+    });
+  });
+
   describe('GET /api/models', () => {
     it('returns list of available providers', async () => {
       const res = await request(app)

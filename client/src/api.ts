@@ -1,4 +1,4 @@
-import type { BidRequest, BidResponse } from './types';
+import type { BidRequest, BidResponse, BidDocument } from './types';
 
 const API_BASE = '/api';
 
@@ -19,6 +19,21 @@ export async function createBid(data: BidRequest): Promise<BidResponse> {
 
 export async function getBid(id: string): Promise<BidResponse> {
   const res = await fetch(`${API_BASE}/bids/${id}`);
+
+  if (!res.ok) {
+    const errorBody = await res.json().catch(() => ({ error: 'Unknown error' }));
+    throw new Error(errorBody.error || `HTTP ${res.status}`);
+  }
+
+  return res.json();
+}
+
+export async function updateBid(id: string, output: BidDocument): Promise<BidResponse> {
+  const res = await fetch(`${API_BASE}/bids/${id}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(output),
+  });
 
   if (!res.ok) {
     const errorBody = await res.json().catch(() => ({ error: 'Unknown error' }));

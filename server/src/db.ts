@@ -69,6 +69,20 @@ export function getBidById(instance: Database.Database, id: string): BidResponse
   };
 }
 
+export function updateBidOutput(
+  instance: Database.Database,
+  id: string,
+  output: BidDocument
+): BidResponse | null {
+  const existing = getBidById(instance, id);
+  if (!existing) return null;
+
+  const stmt = instance.prepare('UPDATE bids SET output_json = ? WHERE id = ?');
+  stmt.run(JSON.stringify(output), id);
+
+  return { ...existing, output };
+}
+
 export function closeDb(): void {
   if (db) {
     db.close();
