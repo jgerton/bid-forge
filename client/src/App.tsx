@@ -3,6 +3,7 @@ import type { BidRequest, BidResponse } from './types';
 import { createBid, downloadPdf } from './api';
 import BidForm from './components/BidForm';
 import BidPreview from './components/BidPreview';
+import { LoadingState, ErrorState } from './components/LoadingState';
 
 function App() {
   const [currentBid, setCurrentBid] = useState<BidResponse | null>(null);
@@ -53,17 +54,14 @@ function App() {
       </header>
       <main>
         {error && (
-          <div role="alert" className="error-message">
-            <p>{error}</p>
-            <button onClick={() => setError(null)}>Dismiss</button>
-          </div>
+          <ErrorState
+            message={error}
+            onDismiss={() => setError(null)}
+            onRetry={currentBid ? undefined : () => setError(null)}
+          />
         )}
 
-        {isLoading && (
-          <div role="status" className="loading">
-            <p>Generating bid...</p>
-          </div>
-        )}
+        {isLoading && <LoadingState />}
 
         {currentBid ? (
           <BidPreview
