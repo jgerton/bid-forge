@@ -75,18 +75,18 @@ function BidPreview({ bid, onDownloadPdf, onNewBid, onSave }: BidPreviewProps) {
 
   return (
     <div className="bid-preview" role="article" aria-label="Bid Preview">
+      <div className="company-header" data-testid="company-header">
+        <h2 className="company-name">{output.contractor.company_name}</h2>
+        <p className="company-details">
+          License #{output.contractor.license_number} | {output.contractor.phone} | {output.contractor.email}
+        </p>
+        <p className="company-address">{output.contractor.address}</p>
+      </div>
+
       <div className="bid-header">
         <h2>{output.project.title}</h2>
         <p>Bid #{output.bid_number} | Date: {output.bid_date} | Valid Until: {output.valid_until}</p>
       </div>
-
-      <section>
-        <h3>Contractor</h3>
-        <p>{output.contractor.company_name}</p>
-        <p>License: {output.contractor.license_number}</p>
-        <p>{output.contractor.phone} | {output.contractor.email}</p>
-        <p>{output.contractor.address}</p>
-      </section>
 
       <section>
         <h3>Client</h3>

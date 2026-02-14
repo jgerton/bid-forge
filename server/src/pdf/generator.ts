@@ -10,24 +10,27 @@ export function generatePdf(bid: BidDocument): Promise<Buffer> {
     doc.on('end', () => resolve(Buffer.concat(chunks)));
     doc.on('error', reject);
 
-    // Header
-    doc.fontSize(20).font('Helvetica-Bold').text('BID PROPOSAL', { align: 'center' });
+    // Company Header
+    doc.fontSize(18).font('Helvetica-Bold').text(bid.contractor.company_name, { align: 'center' });
+    doc.fontSize(10).font('Helvetica');
+    doc.text(`License #${bid.contractor.license_number}`, { align: 'center' });
+    doc.text(`${bid.contractor.phone} | ${bid.contractor.email}`, { align: 'center' });
+    doc.text(bid.contractor.address, { align: 'center' });
     doc.moveDown(0.5);
+
+    // Divider
+    doc.moveTo(50, doc.y).lineTo(555, doc.y).stroke();
+    doc.moveDown(0.5);
+
+    // Bid Proposal Title
+    doc.fontSize(16).font('Helvetica-Bold').text('BID PROPOSAL', { align: 'center' });
+    doc.moveDown(0.3);
 
     // Bid info
     doc.fontSize(10).font('Helvetica');
     doc.text(`Bid #: ${bid.bid_number}`, { align: 'right' });
     doc.text(`Date: ${bid.bid_date}`, { align: 'right' });
     doc.text(`Valid Until: ${bid.valid_until}`, { align: 'right' });
-    doc.moveDown();
-
-    // Contractor info
-    doc.fontSize(12).font('Helvetica-Bold').text('Contractor');
-    doc.fontSize(10).font('Helvetica');
-    doc.text(bid.contractor.company_name);
-    doc.text(`License: ${bid.contractor.license_number}`);
-    doc.text(`${bid.contractor.phone} | ${bid.contractor.email}`);
-    doc.text(bid.contractor.address);
     doc.moveDown();
 
     // Client info

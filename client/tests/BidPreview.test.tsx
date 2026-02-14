@@ -109,11 +109,20 @@ describe('BidPreview', () => {
     expect(screen.getByText('Kitchen cabinets')).toBeInTheDocument();
     expect(screen.getByText('Cabinet installation')).toBeInTheDocument();
 
-    // Check contractor info
-    expect(screen.getByText('Alaska Builders LLC')).toBeInTheDocument();
-
     // Check client info
     expect(screen.getByText('John Doe')).toBeInTheDocument();
+  });
+
+  it('renders company info header with contractor details', () => {
+    render(<BidPreview bid={mockBid} />);
+
+    const header = screen.getByTestId('company-header');
+    expect(header).toBeInTheDocument();
+    expect(header).toHaveTextContent('Alaska Builders LLC');
+    expect(header).toHaveTextContent('AK-12345');
+    expect(header).toHaveTextContent('907-555-1234');
+    expect(header).toHaveTextContent('builder@example.com');
+    expect(header).toHaveTextContent('123 Main St, Anchorage, AK');
   });
 
   it('displays total amount correctly', () => {
