@@ -90,7 +90,7 @@ Build a working MVP that lets small residential contractors (kitchen/bath/garage
 | 2.2 | Create `OpenAIAdapter` — implements AI adapter interface | ✅ DONE | Unit test (mocked SDK) |
 | 2.3 | Build the bid generation prompt template (structured output) | ✅ DONE | Prompt output validation |
 | 2.4 | Add `MODEL_PROVIDER` env var switching logic | ✅ DONE | Switching test |
-| 2.5 | Add error handling — rate limits, timeouts, malformed responses | ⬜ TODO | Error scenario tests |
+| 2.5 | Add error handling — rate limits, timeouts, malformed responses | ✅ DONE | Error scenario tests |
 | 2.6 | Add retry logic with exponential backoff | ⬜ TODO | Retry test |
 
 **Phase 2 Gate:** Can generate a real bid using either Claude or OpenAI. Switching works. Error handling works. All tests pass.
@@ -336,6 +336,7 @@ DB_PATH=./data/bidforge.db
 [2026-02-14 04:08] | 2.2 | Created OpenAIAdapter with mocked SDK tests | ✅ PASS | 29 tests passing (4 new openai tests)
 [2026-02-14 04:09] | 2.3 | Added prompt template validation tests | ✅ PASS | 41 tests passing (12 new prompt tests)
 [2026-02-14 04:09] | 2.4 | Added MODEL_PROVIDER env var switching tests | ✅ PASS | 44 tests passing (3 new switching tests)
+[2026-02-14 04:11] | 2.5 | Added error handling with classifyError + typed errors | ✅ PASS | 54 tests passing (10 new error tests)
 
 --- LOG END ---
 ```

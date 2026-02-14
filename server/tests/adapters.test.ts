@@ -2,6 +2,14 @@ import { describe, it, expect, vi } from 'vitest';
 import { MockAdapter, getAdapter } from '../src/adapters/index.js';
 import { AnthropicAdapter } from '../src/adapters/anthropic.js';
 import { OpenAIAdapter } from '../src/adapters/openai.js';
+import {
+  classifyError,
+  RateLimitError,
+  TimeoutError,
+  AuthenticationError,
+  MalformedResponseError,
+  AdapterError,
+} from '../src/adapters/errors.js';
 import type { BidRequest } from '../src/types.js';
 
 const sampleRequest: BidRequest = {
@@ -151,7 +159,7 @@ describe('AnthropicAdapter', () => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     (adapter as any).client = { messages: { create: mockCreate } };
 
-    await expect(adapter.generateBid(sampleRequest)).rejects.toThrow('Malformed bid document');
+    await expect(adapter.generateBid(sampleRequest)).rejects.toThrow(MalformedResponseError);
   });
 
   it('handles empty response content', async () => {
@@ -163,7 +171,39 @@ describe('AnthropicAdapter', () => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     (adapter as any).client = { messages: { create: mockCreate } };
 
-    await expect(adapter.generateBid(sampleRequest)).rejects.toThrow('No text content');
+    await expect(adapter.generateBid(sampleRequest)).rejects.toThrow(MalformedResponseError);
+  });
+
+  it('classifies rate limit errors', async () => {
+    const mockCreate = vi.fn().mockRejectedValue({ status: 429, message: 'Rate limited' });
+
+    const adapter = new AnthropicAdapter('test-key');
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    (adapter as any).client = { messages: { create: mockCreate } };
+
+    await expect(adapter.generateBid(sampleRequest)).rejects.toThrow(RateLimitError);
+  });
+
+  it('classifies authentication errors', async () => {
+    const mockCreate = vi.fn().mockRejectedValue({ status: 401, message: 'Unauthorized' });
+
+    const adapter = new AnthropicAdapter('test-key');
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    (adapter as any).client = { messages: { create: mockCreate } };
+
+    await expect(adapter.generateBid(sampleRequest)).rejects.toThrow(AuthenticationError);
+  });
+
+  it('handles non-JSON response', async () => {
+    const mockCreate = vi.fn().mockResolvedValue({
+      content: [{ type: 'text', text: 'This is not JSON at all' }],
+    });
+
+    const adapter = new AnthropicAdapter('test-key');
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    (adapter as any).client = { messages: { create: mockCreate } };
+
+    await expect(adapter.generateBid(sampleRequest)).rejects.toThrow('not valid JSON');
   });
 });
 
@@ -307,7 +347,7 @@ describe('OpenAIAdapter', () => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     (adapter as any).client = { chat: { completions: { create: mockCreate } } };
 
-    await expect(adapter.generateBid(sampleRequest)).rejects.toThrow('Malformed bid document');
+    await expect(adapter.generateBid(sampleRequest)).rejects.toThrow(MalformedResponseError);
   });
 
   it('handles empty response', async () => {
@@ -319,6 +359,54 @@ describe('OpenAIAdapter', () => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     (adapter as any).client = { chat: { completions: { create: mockCreate } } };
 
-    await expect(adapter.generateBid(sampleRequest)).rejects.toThrow('No content in OpenAI response');
+    await expect(adapter.generateBid(sampleRequest)).rejects.toThrow(MalformedResponseError);
+  });
+
+  it('classifies rate limit errors', async () => {
+    const mockCreate = vi.fn().mockRejectedValue({ status: 429, message: 'Rate limited' });
+
+    const adapter = new OpenAIAdapter('test-key');
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    (adapter as any).client = { chat: { completions: { create: mockCreate } } };
+
+    await expect(adapter.generateBid(sampleRequest)).rejects.toThrow(RateLimitError);
+  });
+});
+
+describe('classifyError', () => {
+  it('returns RateLimitError for status 429', () => {
+    const err = classifyError({ status: 429, message: 'Too many requests' }, 'test');
+    expect(err).toBeInstanceOf(RateLimitError);
+    expect(err.retryable).toBe(true);
+  });
+
+  it('returns AuthenticationError for status 401', () => {
+    const err = classifyError({ status: 401, message: 'Unauthorized' }, 'test');
+    expect(err).toBeInstanceOf(AuthenticationError);
+    expect(err.retryable).toBe(false);
+  });
+
+  it('returns TimeoutError for timeout codes', () => {
+    const err = classifyError({ code: 'ETIMEDOUT', message: 'timed out' }, 'test');
+    expect(err).toBeInstanceOf(TimeoutError);
+    expect(err.retryable).toBe(true);
+  });
+
+  it('returns retryable AdapterError for 5xx errors', () => {
+    const err = classifyError({ status: 500, message: 'Internal error' }, 'test');
+    expect(err).toBeInstanceOf(AdapterError);
+    expect(err.retryable).toBe(true);
+  });
+
+  it('returns non-retryable AdapterError for unknown errors', () => {
+    const err = classifyError(new Error('Something weird'), 'test');
+    expect(err).toBeInstanceOf(AdapterError);
+    expect(err.retryable).toBe(false);
+  });
+
+  it('passes through existing AdapterErrors', () => {
+    const original = new RateLimitError('test');
+    const result = classifyError(original, 'test');
+    expect(result).toBe(original);
   });
 });
