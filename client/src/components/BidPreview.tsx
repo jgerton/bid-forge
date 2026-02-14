@@ -36,6 +36,8 @@ function BidPreview({ bid, onDownloadPdf, onNewBid, onSave }: BidPreviewProps) {
   const { output } = bid;
   const [isEditing, setIsEditing] = useState(false);
   const [editedItems, setEditedItems] = useState<LineItem[]>(output.line_items);
+  const [isEditingTerms, setIsEditingTerms] = useState(false);
+  const [editedTerms, setEditedTerms] = useState<string[]>(output.terms_and_conditions);
 
   function handleItemChange(index: number, field: 'quantity' | 'unit_cost', value: string) {
     const numValue = parseFloat(value) || 0;
@@ -61,14 +63,34 @@ function BidPreview({ bid, onDownloadPdf, onNewBid, onSave }: BidPreviewProps) {
       ...output,
       line_items: editedItems,
       cost_summary: costSummary,
+      terms_and_conditions: editedTerms,
     };
     onSave?.(updatedOutput);
     setIsEditing(false);
+    setIsEditingTerms(false);
   }
 
   function handleCancelEdit() {
     setEditedItems(output.line_items);
+    setEditedTerms(output.terms_and_conditions);
     setIsEditing(false);
+    setIsEditingTerms(false);
+  }
+
+  function handleTermChange(index: number, value: string) {
+    setEditedTerms((prev) => {
+      const updated = [...prev];
+      updated[index] = value;
+      return updated;
+    });
+  }
+
+  function handleAddTerm() {
+    setEditedTerms((prev) => [...prev, '']);
+  }
+
+  function handleRemoveTerm(index: number) {
+    setEditedTerms((prev) => prev.filter((_, i) => i !== index));
   }
 
   const displayItems = isEditing ? editedItems : output.line_items;
@@ -218,13 +240,37 @@ function BidPreview({ bid, onDownloadPdf, onNewBid, onSave }: BidPreviewProps) {
         </section>
       )}
 
-      <section>
+      <section data-testid="terms-section">
         <h3>Terms & Conditions</h3>
-        <ul>
-          {output.terms_and_conditions.map((term, i) => (
-            <li key={i}>{term}</li>
-          ))}
-        </ul>
+        {!isEditingTerms && onSave && (
+          <button onClick={() => setIsEditingTerms(true)}>Edit Terms</button>
+        )}
+        {isEditingTerms ? (
+          <div className="terms-editor">
+            {editedTerms.map((term, i) => (
+              <div key={i} className="term-row">
+                <input
+                  type="text"
+                  value={term}
+                  onChange={(e) => handleTermChange(i, e.target.value)}
+                  aria-label={`Term ${i + 1}`}
+                />
+                <button onClick={() => handleRemoveTerm(i)} aria-label={`Remove term ${i + 1}`}>Remove</button>
+              </div>
+            ))}
+            <button onClick={handleAddTerm}>Add Term</button>
+            <div className="edit-actions">
+              <button onClick={handleSave}>Save Changes</button>
+              <button onClick={handleCancelEdit}>Cancel</button>
+            </div>
+          </div>
+        ) : (
+          <ul>
+            {output.terms_and_conditions.map((term, i) => (
+              <li key={i}>{term}</li>
+            ))}
+          </ul>
+        )}
       </section>
 
       <section>

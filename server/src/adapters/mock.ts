@@ -204,6 +204,9 @@ export class MockAdapter implements AIAdapter {
         'Owner responsible for obtaining HOA approval if applicable.',
         'Contractor carries general liability and workers compensation insurance.',
         'Payment terms as outlined in payment schedule above.',
+        'All work shall comply with Alaska building codes and local municipality requirements.',
+        'Material prices subject to change due to shipping and supply chain conditions.',
+        'Schedule may be adjusted due to weather conditions during Alaska building season.',
       ],
       warranty: {
         workmanship_years: 1,

@@ -176,6 +176,58 @@ describe('BidPreview', () => {
     expect(screen.getByRole('button', { name: /edit line items/i })).toBeInTheDocument();
   });
 
+  it('shows Edit Terms button when onSave provided', () => {
+    const onSave = vi.fn();
+    render(<BidPreview bid={mockBid} onSave={onSave} />);
+
+    expect(screen.getByRole('button', { name: /edit terms/i })).toBeInTheDocument();
+  });
+
+  it('allows editing terms and conditions', async () => {
+    const user = userEvent.setup();
+    const onSave = vi.fn();
+    render(<BidPreview bid={mockBid} onSave={onSave} />);
+
+    await user.click(screen.getByRole('button', { name: /edit terms/i }));
+
+    // Should show input fields for existing terms
+    const termInputs = screen.getAllByRole('textbox');
+    expect(termInputs.length).toBeGreaterThanOrEqual(1);
+
+    // Modify the first term
+    await user.clear(termInputs[0]);
+    await user.type(termInputs[0], 'Updated term');
+
+    // Save
+    await user.click(screen.getByRole('button', { name: /save changes/i }));
+
+    expect(onSave).toHaveBeenCalledTimes(1);
+    const savedOutput = onSave.mock.calls[0][0];
+    expect(savedOutput.terms_and_conditions[0]).toBe('Updated term');
+  });
+
+  it('can add and remove terms', async () => {
+    const user = userEvent.setup();
+    const onSave = vi.fn();
+    render(<BidPreview bid={mockBid} onSave={onSave} />);
+
+    await user.click(screen.getByRole('button', { name: /edit terms/i }));
+
+    // Add a new term
+    await user.click(screen.getByRole('button', { name: /add term/i }));
+
+    const termInputs = screen.getAllByRole('textbox');
+    expect(termInputs.length).toBe(2); // 1 original + 1 new
+
+    // Remove the first term
+    const removeButtons = screen.getAllByRole('button', { name: /remove term/i });
+    await user.click(removeButtons[0]);
+
+    // Should now have 1 term
+    const remainingInputs = screen.getAllByRole('textbox');
+    expect(remainingInputs.length).toBe(1);
+  });
+
   it('shows PDF download button', async () => {
     const user = userEvent.setup();
     const onDownloadPdf = vi.fn();
