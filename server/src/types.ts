@@ -1,6 +1,7 @@
 // === Request Types ===
 
 export interface BidRequest {
+  bid_id?: string; // Generated upfront, used to track in logs
   project_type: string;
   project_description: string;
   project_location: string;
@@ -118,4 +119,38 @@ export interface BidRow {
   output_json: string;
   model_used: string;
   created_at: string;
+}
+
+// === API Usage & Logging ===
+
+export interface UsageMetadata {
+  input_tokens: number;
+  output_tokens: number;
+  total_tokens?: number;
+}
+
+export interface ApiCallLogRow {
+  id: string;
+  bid_id: string | null;
+  model_provider: string;
+  model_name: string;
+  input_tokens: number | null;
+  output_tokens: number | null;
+  total_tokens: number | null;
+  cost_usd: number;
+  latency_ms: number;
+  success: number; // SQLite stores boolean as integer
+  error_message: string | null;
+  created_at: string;
+}
+
+export interface CostAnalyticsRow {
+  period: string; // 'all_time', 'year_2026', 'month_2026_02'
+  total_calls: number;
+  total_tokens: number;
+  total_cost_usd: number;
+  success_count: number;
+  error_count: number;
+  avg_latency_ms: number;
+  updated_at: string;
 }

@@ -1,11 +1,13 @@
 import { Router } from 'express';
 import type { Request, Response } from 'express';
 import type Database from 'better-sqlite3';
-import { insertBid, getBidById, updateBidOutput, listBids } from '../db.js';
+import { v4 as uuidv4 } from 'uuid';
+import { insertBid, getBidById, updateBidOutput, listBids, logApiCall } from '../db.js';
 import { getAdapter } from '../adapters/index.js';
 import { withRetry } from '../adapters/retry.js';
 import { generatePdf } from '../pdf/generator.js';
 import type { BidRequest } from '../types.js';
+import type { LoggingAdapter } from '../adapters/logging.js';
 
 const REQUIRED_FIELDS: (keyof BidRequest)[] = [
   'project_type',
@@ -48,18 +50,49 @@ export function createBidsRouter(db: Database.Database): Router {
     }
 
     const bidRequest = body as BidRequest;
+    bidRequest.bid_id = uuidv4(); // Generate bid_id for tracking
     const provider = bidRequest.model_provider || process.env.MODEL_PROVIDER || 'mock';
 
+    const adapter = getAdapter(provider, bidRequest) as any; // LoggingAdapter with routing
+
     try {
-      const adapter = getAdapter(provider);
-      const bidDocument = await withRetry(
+      const result = await withRetry(
         () => adapter.generateBid(bidRequest),
         { maxRetries: 2, baseDelayMs: 1000 }
       );
-      const result = insertBid(db, bidRequest, bidDocument, adapter.provider);
-      res.status(201).json(result);
+      const bidResponse = insertBid(db, bidRequest, result.document, adapter.provider);
+
+      // Log the API call now that bid is inserted (foreign key OK)
+      logApiCall(db, {
+        bid_id: bidRequest.bid_id,
+        model_provider: adapter.provider,
+        model_name: adapter.modelName,
+        usage: result.usage,
+        latency_ms: adapter.latencyMs || 0,
+        success: true,
+      });
+
+      res.status(201).json(bidResponse);
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Unknown error';
+
+      // Log failed call
+      if (bidRequest.bid_id) {
+        try {
+          logApiCall(db, {
+            bid_id: bidRequest.bid_id,
+            model_provider: provider || 'unknown',
+            model_name: provider || 'unknown',
+            usage: null,
+            latency_ms: adapter.latencyMs || 0,
+            success: false,
+            error_message: message,
+          });
+        } catch (logErr) {
+          // Silently fail on logging errors to not obscure the original error
+        }
+      }
+
       res.status(500).json({ error: 'Failed to generate bid', details: message });
     }
   });

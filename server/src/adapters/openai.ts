@@ -1,28 +1,32 @@
 import OpenAI from 'openai';
-import type { AIAdapter } from './types.js';
+import type { AIAdapter, GenerateBidResult } from './types.js';
 import type { BidRequest, BidDocument } from '../types.js';
 import { SYSTEM_PROMPT, buildUserPrompt } from '../prompts/bid-generator.js';
 import { classifyError, MalformedResponseError } from './errors.js';
 
 export class OpenAIAdapter implements AIAdapter {
   readonly provider = 'openai';
+  readonly modelName: string;
   private client: OpenAI;
+  private model: string;
 
-  constructor(apiKey?: string) {
+  constructor(apiKey?: string, model: string = 'gpt-4o') {
     const key = apiKey || process.env.OPENAI_API_KEY;
     if (!key) {
       throw new Error('OPENAI_API_KEY is required for OpenAIAdapter');
     }
     this.client = new OpenAI({ apiKey: key });
+    this.model = model;
+    this.modelName = model;
   }
 
-  async generateBid(request: BidRequest): Promise<BidDocument> {
+  async generateBid(request: BidRequest): Promise<GenerateBidResult> {
     const userPrompt = buildUserPrompt(request);
 
     let response;
     try {
       response = await this.client.chat.completions.create({
-        model: 'gpt-4o',
+        model: this.model,
         max_tokens: 8192,
         messages: [
           { role: 'system', content: SYSTEM_PROMPT },
@@ -52,6 +56,13 @@ export class OpenAIAdapter implements AIAdapter {
       throw new MalformedResponseError(this.provider, 'Missing required bid fields');
     }
 
-    return bidDoc;
+    return {
+      document: bidDoc,
+      usage: {
+        input_tokens: response.usage?.prompt_tokens || 0,
+        output_tokens: response.usage?.completion_tokens || 0,
+        total_tokens: response.usage?.total_tokens || 0,
+      },
+    };
   }
 }

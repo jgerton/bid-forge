@@ -1,10 +1,10 @@
-import type { AIAdapter } from './types.js';
+import type { AIAdapter, GenerateBidResult } from './types.js';
 import type { BidRequest, BidDocument } from '../types.js';
 
 export class MockAdapter implements AIAdapter {
   readonly provider = 'mock';
 
-  async generateBid(request: BidRequest): Promise<BidDocument> {
+  async generateBid(request: BidRequest): Promise<GenerateBidResult> {
     const bidDate = new Date().toISOString().split('T')[0];
     const validUntil = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)
       .toISOString()
@@ -18,7 +18,7 @@ export class MockAdapter implements AIAdapter {
     const contingencyAmount = Math.round(subtotal * (contingencyPercent / 100));
     const total = subtotal + contingencyAmount;
 
-    return {
+    const document: BidDocument = {
       bid_number: `BF-${new Date().getFullYear()}-0001`,
       bid_date: bidDate,
       valid_until: validUntil,
@@ -216,6 +216,15 @@ export class MockAdapter implements AIAdapter {
         signature_line_client: true,
         signature_line_contractor: true,
         date_line: true,
+      },
+    };
+
+    return {
+      document,
+      usage: {
+        input_tokens: 0,
+        output_tokens: 0,
+        total_tokens: 0,
       },
     };
   }

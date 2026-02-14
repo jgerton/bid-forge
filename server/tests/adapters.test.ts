@@ -91,24 +91,26 @@ const mockBidResponse = {
 describe('MockAdapter', () => {
   it('returns valid BidDocument structure', async () => {
     const adapter = new MockAdapter();
-    const bid = await adapter.generateBid(sampleRequest);
+    const result = await adapter.generateBid(sampleRequest);
 
-    expect(bid.bid_number).toMatch(/^BF-\d{4}-\d{4}$/);
-    expect(bid.bid_date).toBeDefined();
-    expect(bid.valid_until).toBeDefined();
-    expect(bid.contractor.company_name).toBe('Test Contractor LLC');
-    expect(bid.client.name).toBe('John Doe');
-    expect(bid.project.type).toBe('Kitchen Remodel');
-    expect(bid.project.square_footage).toBe(200);
-    expect(bid.line_items.length).toBeGreaterThan(0);
-    expect(bid.cost_summary.total).toBeGreaterThan(0);
-    expect(bid.payment_schedule.length).toBeGreaterThan(0);
-    expect(bid.timeline.length).toBeGreaterThan(0);
-    expect(bid.exclusions.length).toBeGreaterThan(0);
-    expect(bid.alaska_considerations.length).toBeGreaterThan(0);
-    expect(bid.terms_and_conditions.length).toBeGreaterThan(0);
-    expect(bid.warranty.workmanship_years).toBe(1);
-    expect(bid.acceptance.signature_line_client).toBe(true);
+    expect(result.document.bid_number).toMatch(/^BF-\d{4}-\d{4}$/);
+    expect(result.document.bid_date).toBeDefined();
+    expect(result.document.valid_until).toBeDefined();
+    expect(result.document.contractor.company_name).toBe('Test Contractor LLC');
+    expect(result.document.client.name).toBe('John Doe');
+    expect(result.document.project.type).toBe('Kitchen Remodel');
+    expect(result.document.project.square_footage).toBe(200);
+    expect(result.document.line_items.length).toBeGreaterThan(0);
+    expect(result.document.cost_summary.total).toBeGreaterThan(0);
+    expect(result.document.payment_schedule.length).toBeGreaterThan(0);
+    expect(result.document.timeline.length).toBeGreaterThan(0);
+    expect(result.document.exclusions.length).toBeGreaterThan(0);
+    expect(result.document.alaska_considerations.length).toBeGreaterThan(0);
+    expect(result.document.terms_and_conditions.length).toBeGreaterThan(0);
+    expect(result.document.warranty.workmanship_years).toBe(1);
+    expect(result.document.acceptance.signature_line_client).toBe(true);
+    expect(result.usage.input_tokens).toBe(0);
+    expect(result.usage.output_tokens).toBe(0);
   });
 
   it('has provider set to mock', () => {
@@ -128,6 +130,7 @@ describe('AnthropicAdapter', () => {
   it('calls SDK with correct prompt and parses response', async () => {
     const mockCreate = vi.fn().mockResolvedValue({
       content: [{ type: 'text', text: JSON.stringify(mockBidResponse) }],
+      usage: { input_tokens: 1500, output_tokens: 500 },
     });
 
     const adapter = new AnthropicAdapter('test-key');
@@ -135,7 +138,7 @@ describe('AnthropicAdapter', () => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     (adapter as any).client = { messages: { create: mockCreate } };
 
-    const bid = await adapter.generateBid(sampleRequest);
+    const result = await adapter.generateBid(sampleRequest);
 
     expect(mockCreate).toHaveBeenCalledOnce();
     const callArgs = mockCreate.mock.calls[0][0];
@@ -144,10 +147,12 @@ describe('AnthropicAdapter', () => {
     expect(callArgs.messages[0].role).toBe('user');
     expect(callArgs.messages[0].content).toContain('Kitchen Remodel');
 
-    expect(bid.bid_number).toBe('BF-2026-0001');
-    expect(bid.contractor.company_name).toBe('Test Contractor LLC');
-    expect(bid.line_items).toHaveLength(1);
-    expect(bid.cost_summary.total).toBe(16280);
+    expect(result.document.bid_number).toBe('BF-2026-0001');
+    expect(result.document.contractor.company_name).toBe('Test Contractor LLC');
+    expect(result.document.line_items).toHaveLength(1);
+    expect(result.document.cost_summary.total).toBe(16280);
+    expect(result.usage.input_tokens).toBe(1500);
+    expect(result.usage.output_tokens).toBe(500);
   });
 
   it('handles malformed response', async () => {
@@ -210,7 +215,6 @@ describe('AnthropicAdapter', () => {
 describe('getAdapter', () => {
   it('returns MockAdapter when provider=mock', () => {
     const adapter = getAdapter('mock');
-    expect(adapter).toBeInstanceOf(MockAdapter);
     expect(adapter.provider).toBe('mock');
   });
 
@@ -222,7 +226,6 @@ describe('getAdapter', () => {
     const origKey = process.env.ANTHROPIC_API_KEY;
     process.env.ANTHROPIC_API_KEY = 'test-key';
     const adapter = getAdapter('anthropic');
-    expect(adapter).toBeInstanceOf(AnthropicAdapter);
     expect(adapter.provider).toBe('anthropic');
     if (origKey) {
       process.env.ANTHROPIC_API_KEY = origKey;
@@ -235,7 +238,6 @@ describe('getAdapter', () => {
     const origKey = process.env.OPENAI_API_KEY;
     process.env.OPENAI_API_KEY = 'test-key';
     const adapter = getAdapter('openai');
-    expect(adapter).toBeInstanceOf(OpenAIAdapter);
     expect(adapter.provider).toBe('openai');
     if (origKey) {
       process.env.OPENAI_API_KEY = origKey;
@@ -250,7 +252,7 @@ describe('MODEL_PROVIDER env var switching', () => {
     const origProvider = process.env.MODEL_PROVIDER;
     delete process.env.MODEL_PROVIDER;
     const adapter = getAdapter();
-    expect(adapter).toBeInstanceOf(MockAdapter);
+    expect(adapter.provider).toBe('mock');
     if (origProvider) process.env.MODEL_PROVIDER = origProvider;
   });
 
@@ -261,7 +263,6 @@ describe('MODEL_PROVIDER env var switching', () => {
     process.env.ANTHROPIC_API_KEY = 'test-key';
 
     const adapter = getAdapter();
-    expect(adapter).toBeInstanceOf(AnthropicAdapter);
     expect(adapter.provider).toBe('anthropic');
 
     if (origProvider) {
@@ -283,7 +284,6 @@ describe('MODEL_PROVIDER env var switching', () => {
     process.env.ANTHROPIC_API_KEY = 'test-key';
 
     const adapter = getAdapter('mock');
-    expect(adapter).toBeInstanceOf(MockAdapter);
     expect(adapter.provider).toBe('mock');
 
     if (origProvider) {
@@ -316,13 +316,14 @@ describe('OpenAIAdapter', () => {
           },
         },
       ],
+      usage: { prompt_tokens: 2000, completion_tokens: 600, total_tokens: 2600 },
     });
 
     const adapter = new OpenAIAdapter('test-key');
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     (adapter as any).client = { chat: { completions: { create: mockCreate } } };
 
-    const bid = await adapter.generateBid(sampleRequest);
+    const result = await adapter.generateBid(sampleRequest);
 
     expect(mockCreate).toHaveBeenCalledOnce();
     const callArgs = mockCreate.mock.calls[0][0];
@@ -332,10 +333,12 @@ describe('OpenAIAdapter', () => {
     expect(callArgs.messages[1].role).toBe('user');
     expect(callArgs.messages[1].content).toContain('Kitchen Remodel');
 
-    expect(bid.bid_number).toBe('BF-2026-0001');
-    expect(bid.contractor.company_name).toBe('Test Contractor LLC');
-    expect(bid.line_items).toHaveLength(1);
-    expect(bid.cost_summary.total).toBe(16280);
+    expect(result.document.bid_number).toBe('BF-2026-0001');
+    expect(result.document.contractor.company_name).toBe('Test Contractor LLC');
+    expect(result.document.line_items).toHaveLength(1);
+    expect(result.document.cost_summary.total).toBe(16280);
+    expect(result.usage.input_tokens).toBe(2000);
+    expect(result.usage.output_tokens).toBe(600);
   });
 
   it('handles malformed response', async () => {
