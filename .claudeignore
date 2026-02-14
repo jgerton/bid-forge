@@ -1,0 +1,32 @@
+# Dependencies — never need to read these
+node_modules/
+
+# Build artifacts
+dist/
+build/
+coverage/
+
+# Database files
+data/
+*.db
+*.sqlite
+
+# Logs (except our project progress log which is in the goal doc)
+logs/
+*.log
+
+# OS junk
+.DS_Store
+Thumbs.db
+
+# IDE config
+.vscode/
+.idea/
+
+# Git internals
+.git/
+
+# Lock files — large and noisy
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
