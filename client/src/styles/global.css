@@ -1,0 +1,572 @@
+/* BidForge — Professional styling for Alaska contractors */
+
+:root {
+  --color-primary: #1a365d;
+  --color-primary-light: #2a4a7f;
+  --color-accent: #c05621;
+  --color-accent-light: #dd6b20;
+  --color-bg: #f7fafc;
+  --color-surface: #ffffff;
+  --color-border: #e2e8f0;
+  --color-text: #1a202c;
+  --color-text-light: #4a5568;
+  --color-success: #276749;
+  --color-error: #c53030;
+  --color-warning: #c05621;
+  --radius: 6px;
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.1), 0 1px 2px rgba(0, 0, 0, 0.06);
+  --shadow-lg: 0 4px 6px rgba(0, 0, 0, 0.1), 0 2px 4px rgba(0, 0, 0, 0.06);
+  --max-width: 900px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  background: var(--color-bg);
+  color: var(--color-text);
+  line-height: 1.6;
+}
+
+/* ═══ App Layout ═══ */
+
+.app {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+header {
+  background: var(--color-primary);
+  color: white;
+  padding: 1.5rem 2rem;
+  margin: 0 -1rem;
+  text-align: center;
+}
+
+header h1 {
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+header p {
+  font-size: 0.9rem;
+  opacity: 0.85;
+  margin-top: 0.25rem;
+}
+
+main {
+  padding: 1.5rem 0;
+}
+
+/* ═══ Form Styling ═══ */
+
+form {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 1.5rem;
+}
+
+fieldset {
+  border: none;
+  margin-bottom: 1.5rem;
+}
+
+legend {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--color-primary);
+  margin-bottom: 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 2px solid var(--color-primary);
+  width: 100%;
+}
+
+label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-text-light);
+  margin: 0.75rem 0 0.25rem;
+}
+
+input[type="text"],
+input[type="email"],
+input[type="tel"],
+input[type="number"],
+input[type="date"],
+textarea,
+select {
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.95rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  transition: border-color 0.15s ease;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(26, 54, 93, 0.1);
+}
+
+textarea {
+  resize: vertical;
+}
+
+select {
+  cursor: pointer;
+}
+
+span[role="alert"] {
+  display: block;
+  color: var(--color-error);
+  font-size: 0.8rem;
+  margin-top: 0.2rem;
+}
+
+/* ═══ Buttons ═══ */
+
+button {
+  padding: 0.6rem 1.25rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  border: none;
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.1s ease;
+}
+
+button:active {
+  transform: scale(0.98);
+}
+
+button[type="submit"] {
+  display: block;
+  width: 100%;
+  padding: 0.75rem;
+  font-size: 1rem;
+  background: var(--color-accent);
+  color: white;
+  margin-top: 1rem;
+}
+
+button[type="submit"]:hover:not(:disabled) {
+  background: var(--color-accent-light);
+}
+
+button[type="submit"]:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ═══ Model Selector ═══ */
+
+.model-selector {
+  margin-top: 0.75rem;
+}
+
+.model-selector label {
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 0.8rem;
+}
+
+.model-selector select {
+  width: auto;
+  min-width: 180px;
+  background: rgba(255, 255, 255, 0.15);
+  color: white;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.model-selector select:focus {
+  border-color: rgba(255, 255, 255, 0.6);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.1);
+}
+
+.model-selector select option {
+  color: var(--color-text);
+  background: var(--color-surface);
+}
+
+/* ═══ Loading / Error States ═══ */
+
+.loading-state {
+  text-align: center;
+  padding: 3rem 1rem;
+  color: var(--color-text-light);
+}
+
+.loading-state .spinner {
+  display: inline-block;
+  width: 2rem;
+  height: 2rem;
+  border: 3px solid var(--color-border);
+  border-top-color: var(--color-primary);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.error-state {
+  background: #fff5f5;
+  border: 1px solid #feb2b2;
+  border-radius: var(--radius);
+  padding: 1rem 1.25rem;
+  margin-bottom: 1rem;
+  color: var(--color-error);
+}
+
+.error-state button {
+  background: transparent;
+  color: var(--color-error);
+  border: 1px solid var(--color-error);
+  padding: 0.3rem 0.75rem;
+  font-size: 0.8rem;
+  margin-top: 0.5rem;
+  margin-right: 0.5rem;
+}
+
+/* ═══ Bid Preview ═══ */
+
+.bid-preview {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+.company-header {
+  background: var(--color-primary);
+  color: white;
+  padding: 1.25rem 1.5rem;
+  text-align: center;
+}
+
+.company-header .company-name {
+  font-size: 1.4rem;
+  font-weight: 700;
+  margin-bottom: 0.25rem;
+}
+
+.company-header .company-details {
+  font-size: 0.85rem;
+  opacity: 0.9;
+}
+
+.company-header .company-address {
+  font-size: 0.85rem;
+  opacity: 0.8;
+}
+
+.bid-header {
+  padding: 1rem 1.5rem;
+  border-bottom: 2px solid var(--color-primary);
+  background: #f0f4f8;
+}
+
+.bid-header h2 {
+  font-size: 1.2rem;
+  color: var(--color-primary);
+}
+
+.bid-header p {
+  font-size: 0.85rem;
+  color: var(--color-text-light);
+  margin-top: 0.25rem;
+}
+
+.bid-preview section {
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.bid-preview section:last-of-type {
+  border-bottom: none;
+}
+
+.bid-preview h3 {
+  font-size: 1rem;
+  color: var(--color-primary);
+  margin-bottom: 0.5rem;
+  padding-bottom: 0.25rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.bid-preview section p {
+  font-size: 0.9rem;
+  margin-bottom: 0.2rem;
+}
+
+.bid-preview ul {
+  list-style: none;
+  padding: 0;
+}
+
+.bid-preview li {
+  font-size: 0.9rem;
+  padding: 0.2rem 0;
+  padding-left: 1rem;
+  position: relative;
+}
+
+.bid-preview li::before {
+  content: "\2022";
+  color: var(--color-accent);
+  font-weight: bold;
+  position: absolute;
+  left: 0;
+}
+
+/* ═══ Line Items Table ═══ */
+
+.bid-preview table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 0.5rem;
+  font-size: 0.85rem;
+}
+
+.bid-preview thead {
+  background: #f0f4f8;
+}
+
+.bid-preview th {
+  text-align: left;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.8rem;
+  color: var(--color-text-light);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  border-bottom: 2px solid var(--color-border);
+}
+
+.bid-preview td {
+  padding: 0.4rem 0.75rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.bid-preview tbody tr:hover {
+  background: #f7fafc;
+}
+
+.bid-preview td input[type="number"] {
+  width: 80px;
+  padding: 0.25rem 0.4rem;
+  font-size: 0.85rem;
+}
+
+/* ═══ Cost Summary ═══ */
+
+[data-testid="total-amount"] {
+  font-size: 1.1rem;
+  margin-top: 0.5rem;
+  padding-top: 0.5rem;
+  border-top: 2px solid var(--color-primary);
+}
+
+/* ═══ Bid Actions ═══ */
+
+.bid-actions {
+  padding: 1rem 1.5rem;
+  display: flex;
+  gap: 0.75rem;
+  background: #f0f4f8;
+  border-top: 1px solid var(--color-border);
+}
+
+.bid-actions button {
+  flex: 1;
+}
+
+.bid-actions button:first-child {
+  background: var(--color-accent);
+  color: white;
+}
+
+.bid-actions button:first-child:hover {
+  background: var(--color-accent-light);
+}
+
+.bid-actions button:last-child {
+  background: var(--color-surface);
+  color: var(--color-primary);
+  border: 1px solid var(--color-primary);
+}
+
+.bid-actions button:last-child:hover {
+  background: #f0f4f8;
+}
+
+/* ═══ Edit Actions ═══ */
+
+.edit-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin: 0.5rem 0;
+}
+
+.edit-actions button:first-child {
+  background: var(--color-success);
+  color: white;
+}
+
+.edit-actions button:last-child {
+  background: var(--color-surface);
+  color: var(--color-text-light);
+  border: 1px solid var(--color-border);
+}
+
+.bid-preview section > button {
+  background: var(--color-surface);
+  color: var(--color-primary);
+  border: 1px solid var(--color-primary);
+  padding: 0.3rem 0.75rem;
+  font-size: 0.8rem;
+  margin-bottom: 0.5rem;
+}
+
+.bid-preview section > button:hover {
+  background: #f0f4f8;
+}
+
+/* ═══ Terms Editor ═══ */
+
+.terms-editor {
+  margin-top: 0.5rem;
+}
+
+.term-row {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 0.4rem;
+  align-items: center;
+}
+
+.term-row input {
+  flex: 1;
+}
+
+.term-row button {
+  background: transparent;
+  color: var(--color-error);
+  border: 1px solid var(--color-error);
+  padding: 0.25rem 0.5rem;
+  font-size: 0.75rem;
+  flex-shrink: 0;
+}
+
+/* ═══ Bid History ═══ */
+
+.bid-history {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  margin-bottom: 1.5rem;
+}
+
+.bid-history h2 {
+  padding: 1rem 1.5rem;
+  font-size: 1.1rem;
+  color: var(--color-primary);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.bid-history-item {
+  padding: 0.75rem 1.5rem;
+  border-bottom: 1px solid var(--color-border);
+  cursor: pointer;
+  transition: background 0.1s;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.bid-history-item:hover {
+  background: #f0f4f8;
+}
+
+.bid-history-item:last-child {
+  border-bottom: none;
+}
+
+.bid-history-item .bid-info {
+  flex: 1;
+}
+
+.bid-history-item .bid-title {
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.bid-history-item .bid-meta {
+  font-size: 0.8rem;
+  color: var(--color-text-light);
+}
+
+.bid-history-item .bid-total {
+  font-weight: 700;
+  color: var(--color-accent);
+  font-size: 0.95rem;
+}
+
+.bid-history-empty {
+  padding: 2rem 1.5rem;
+  text-align: center;
+  color: var(--color-text-light);
+  font-size: 0.9rem;
+}
+
+/* ═══ Responsive ═══ */
+
+@media (max-width: 640px) {
+  header {
+    padding: 1rem;
+  }
+
+  header h1 {
+    font-size: 1.3rem;
+  }
+
+  form {
+    padding: 1rem;
+  }
+
+  .bid-preview section {
+    padding: 0.75rem 1rem;
+  }
+
+  .bid-preview table {
+    font-size: 0.75rem;
+  }
+
+  .bid-preview th,
+  .bid-preview td {
+    padding: 0.3rem 0.4rem;
+  }
+
+  .bid-actions {
+    flex-direction: column;
+    padding: 0.75rem 1rem;
+  }
+}
