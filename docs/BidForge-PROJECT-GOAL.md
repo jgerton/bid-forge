@@ -70,7 +70,7 @@ Build a working MVP that lets small residential contractors (kitchen/bath/garage
 
 | # | Task | Status | Tests |
 |---|------|--------|-------|
-| 1.1 | Scaffold Express + TypeScript project in `server/` | ⬜ TODO | N/A |
+| 1.1 | Scaffold Express + TypeScript project in `server/` | ✅ DONE | Health test passes |
 | 1.2 | Define TypeScript types: `BidRequest`, `BidResponse`, `LineItem`, `BidDocument` | ⬜ TODO | Type compilation |
 | 1.3 | Create SQLite database with `bids` table (id, input_json, output_json, model_used, created_at) | ⬜ TODO | DB init test |
 | 1.4 | Create AI adapter interface + MockAdapter (returns hardcoded bid) | ⬜ TODO | Adapter test |
@@ -323,7 +323,7 @@ DB_PATH=./data/bidforge.db
 ```
 --- LOG START ---
 
-(no entries yet — loop has not started)
+[2026-02-14 03:16] | 1.1 | Scaffolded Express+TS in server/ | ✅ PASS | package.json, tsconfig, vitest config, health endpoint, 1 test passing
 
 --- LOG END ---
 ```
