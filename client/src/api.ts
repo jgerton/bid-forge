@@ -17,6 +17,17 @@ export async function createBid(data: BidRequest): Promise<BidResponse> {
   return res.json();
 }
 
+export async function listBids(): Promise<BidResponse[]> {
+  const res = await fetch(`${API_BASE}/bids`);
+
+  if (!res.ok) {
+    const errorBody = await res.json().catch(() => ({ error: 'Unknown error' }));
+    throw new Error(errorBody.error || `HTTP ${res.status}`);
+  }
+
+  return res.json();
+}
+
 export async function getBid(id: string): Promise<BidResponse> {
   const res = await fetch(`${API_BASE}/bids/${id}`);
 

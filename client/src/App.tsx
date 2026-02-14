@@ -1,16 +1,31 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import type { BidRequest, BidResponse, BidDocument } from './types';
-import { createBid, downloadPdf, updateBid } from './api';
+import { createBid, downloadPdf, updateBid, listBids } from './api';
 import BidForm from './components/BidForm';
 import BidPreview from './components/BidPreview';
+import BidHistory from './components/BidHistory';
 import { LoadingState, ErrorState } from './components/LoadingState';
 import ModelSelector from './components/ModelSelector';
 
 function App() {
   const [currentBid, setCurrentBid] = useState<BidResponse | null>(null);
+  const [bidHistory, setBidHistory] = useState<BidResponse[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [modelProvider, setModelProvider] = useState<string>('mock');
+
+  useEffect(() => {
+    loadBidHistory();
+  }, []);
+
+  async function loadBidHistory() {
+    try {
+      const bids = await listBids();
+      setBidHistory(bids);
+    } catch {
+      // Silently fail — history is non-critical
+    }
+  }
 
   async function handleSubmit(data: BidRequest) {
     setIsLoading(true);
@@ -19,6 +34,7 @@ function App() {
     try {
       const bid = await createBid({ ...data, model_provider: modelProvider });
       setCurrentBid(bid);
+      setBidHistory((prev) => [bid, ...prev]);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'An unexpected error occurred');
     } finally {
@@ -48,6 +64,9 @@ function App() {
     try {
       const updated = await updateBid(currentBid.id, updatedOutput);
       setCurrentBid(updated);
+      setBidHistory((prev) =>
+        prev.map((b) => (b.id === updated.id ? updated : b))
+      );
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to save changes');
     }
@@ -55,6 +74,11 @@ function App() {
 
   function handleNewBid() {
     setCurrentBid(null);
+    setError(null);
+  }
+
+  function handleSelectBid(bid: BidResponse) {
+    setCurrentBid(bid);
     setError(null);
   }
 
@@ -90,11 +114,19 @@ function App() {
             onSave={handleSaveBid}
           />
         ) : (
-          <BidForm
-            onSubmit={handleSubmit}
-            isLoading={isLoading}
-            modelProvider={modelProvider}
-          />
+          <>
+            <BidForm
+              onSubmit={handleSubmit}
+              isLoading={isLoading}
+              modelProvider={modelProvider}
+            />
+            {bidHistory.length > 0 && (
+              <BidHistory
+                bids={bidHistory}
+                onSelect={handleSelectBid}
+              />
+            )}
+          </>
         )}
       </main>
     </div>

@@ -95,6 +95,35 @@ describe('Bid Routes', () => {
     });
   });
 
+  describe('GET /api/bids', () => {
+    it('returns empty array when no bids exist', async () => {
+      const res = await request(app)
+        .get('/api/bids')
+        .expect(200);
+
+      expect(Array.isArray(res.body)).toBe(true);
+      expect(res.body.length).toBe(0);
+    });
+
+    it('returns list of bids after creating some', async () => {
+      // Create two bids
+      await request(app).post('/api/bids').send(validRequest).expect(201);
+      await request(app).post('/api/bids').send({
+        ...validRequest,
+        project_type: 'Bathroom Remodel',
+      }).expect(201);
+
+      const res = await request(app)
+        .get('/api/bids')
+        .expect(200);
+
+      expect(Array.isArray(res.body)).toBe(true);
+      expect(res.body.length).toBe(2);
+      expect(res.body[0].output.bid_number).toBeDefined();
+      expect(res.body[1].output.bid_number).toBeDefined();
+    });
+  });
+
   describe('PUT /api/bids/:id', () => {
     it('updates bid output and returns updated bid', async () => {
       // Create a bid

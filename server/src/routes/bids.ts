@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import type { Request, Response } from 'express';
 import type Database from 'better-sqlite3';
-import { insertBid, getBidById, updateBidOutput } from '../db.js';
+import { insertBid, getBidById, updateBidOutput, listBids } from '../db.js';
 import { getAdapter } from '../adapters/index.js';
 import { withRetry } from '../adapters/retry.js';
 import { generatePdf } from '../pdf/generator.js';
@@ -25,6 +25,11 @@ const REQUIRED_FIELDS: (keyof BidRequest)[] = [
 
 export function createBidsRouter(db: Database.Database): Router {
   const router = Router();
+
+  router.get('/', (_req: Request, res: Response) => {
+    const bids = listBids(db);
+    res.json(bids);
+  });
 
   router.post('/', async (req: Request, res: Response) => {
     const body = req.body as Partial<BidRequest>;

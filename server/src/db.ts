@@ -69,6 +69,18 @@ export function getBidById(instance: Database.Database, id: string): BidResponse
   };
 }
 
+export function listBids(instance: Database.Database): BidResponse[] {
+  const stmt = instance.prepare('SELECT * FROM bids ORDER BY created_at DESC');
+  const rows = stmt.all() as BidRow[];
+  return rows.map((row) => ({
+    id: row.id,
+    input: JSON.parse(row.input_json) as BidRequest,
+    output: JSON.parse(row.output_json) as BidDocument,
+    model_used: row.model_used,
+    created_at: row.created_at,
+  }));
+}
+
 export function updateBidOutput(
   instance: Database.Database,
   id: string,
