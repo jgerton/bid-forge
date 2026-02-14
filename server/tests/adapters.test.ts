@@ -1,6 +1,7 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { MockAdapter, getAdapter } from '../src/adapters/index.js';
 import { AnthropicAdapter } from '../src/adapters/anthropic.js';
+import { OpenAIAdapter } from '../src/adapters/openai.js';
 import type { BidRequest } from '../src/types.js';
 
 const sampleRequest: BidRequest = {
@@ -190,7 +191,80 @@ describe('getAdapter', () => {
     }
   });
 
-  it('throws for openai (not yet implemented)', () => {
-    expect(() => getAdapter('openai')).toThrow('OpenAIAdapter not yet implemented');
+  it('returns OpenAIAdapter when provider=openai and key is set', () => {
+    const origKey = process.env.OPENAI_API_KEY;
+    process.env.OPENAI_API_KEY = 'test-key';
+    const adapter = getAdapter('openai');
+    expect(adapter).toBeInstanceOf(OpenAIAdapter);
+    expect(adapter.provider).toBe('openai');
+    if (origKey) {
+      process.env.OPENAI_API_KEY = origKey;
+    } else {
+      delete process.env.OPENAI_API_KEY;
+    }
+  });
+});
+
+describe('OpenAIAdapter', () => {
+  it('throws when no API key provided', () => {
+    const origKey = process.env.OPENAI_API_KEY;
+    delete process.env.OPENAI_API_KEY;
+    expect(() => new OpenAIAdapter()).toThrow('OPENAI_API_KEY is required');
+    if (origKey) process.env.OPENAI_API_KEY = origKey;
+  });
+
+  it('calls SDK with correct prompt and parses response', async () => {
+    const mockCreate = vi.fn().mockResolvedValue({
+      choices: [
+        {
+          message: {
+            content: JSON.stringify(mockBidResponse),
+          },
+        },
+      ],
+    });
+
+    const adapter = new OpenAIAdapter('test-key');
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    (adapter as any).client = { chat: { completions: { create: mockCreate } } };
+
+    const bid = await adapter.generateBid(sampleRequest);
+
+    expect(mockCreate).toHaveBeenCalledOnce();
+    const callArgs = mockCreate.mock.calls[0][0];
+    expect(callArgs.model).toBe('gpt-4o');
+    expect(callArgs.messages[0].role).toBe('system');
+    expect(callArgs.messages[0].content).toContain('BidForge');
+    expect(callArgs.messages[1].role).toBe('user');
+    expect(callArgs.messages[1].content).toContain('Kitchen Remodel');
+
+    expect(bid.bid_number).toBe('BF-2026-0001');
+    expect(bid.contractor.company_name).toBe('Test Contractor LLC');
+    expect(bid.line_items).toHaveLength(1);
+    expect(bid.cost_summary.total).toBe(16280);
+  });
+
+  it('handles malformed response', async () => {
+    const mockCreate = vi.fn().mockResolvedValue({
+      choices: [{ message: { content: '{"invalid": true}' } }],
+    });
+
+    const adapter = new OpenAIAdapter('test-key');
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    (adapter as any).client = { chat: { completions: { create: mockCreate } } };
+
+    await expect(adapter.generateBid(sampleRequest)).rejects.toThrow('Malformed bid document');
+  });
+
+  it('handles empty response', async () => {
+    const mockCreate = vi.fn().mockResolvedValue({
+      choices: [{ message: { content: null } }],
+    });
+
+    const adapter = new OpenAIAdapter('test-key');
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    (adapter as any).client = { chat: { completions: { create: mockCreate } } };
+
+    await expect(adapter.generateBid(sampleRequest)).rejects.toThrow('No content in OpenAI response');
   });
 });
