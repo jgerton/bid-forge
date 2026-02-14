@@ -72,7 +72,7 @@ Build a working MVP that lets small residential contractors (kitchen/bath/garage
 |---|------|--------|-------|
 | 1.1 | Scaffold Express + TypeScript project in `server/` | ✅ DONE | Health test passes |
 | 1.2 | Define TypeScript types: `BidRequest`, `BidResponse`, `LineItem`, `BidDocument` | ✅ DONE | Type compilation |
-| 1.3 | Create SQLite database with `bids` table (id, input_json, output_json, model_used, created_at) | ⬜ TODO | DB init test |
+| 1.3 | Create SQLite database with `bids` table (id, input_json, output_json, model_used, created_at) | ✅ DONE | DB init test |
 | 1.4 | Create AI adapter interface + MockAdapter (returns hardcoded bid) | ⬜ TODO | Adapter test |
 | 1.5 | Implement `POST /api/bids` — accept project details, call adapter, store result | ⬜ TODO | Integration test |
 | 1.6 | Implement `GET /api/bids/:id` — retrieve stored bid | ⬜ TODO | Integration test |
@@ -325,6 +325,7 @@ DB_PATH=./data/bidforge.db
 
 [2026-02-14 03:16] | 1.1 | Scaffolded Express+TS in server/ | ✅ PASS | package.json, tsconfig, vitest config, health endpoint, 1 test passing
 [2026-02-14 03:44] | 1.2 | Defined TypeScript types in server/src/types.ts | ✅ PASS | tsc --noEmit clean, all tests pass
+[2026-02-14 03:45] | 1.3 | Created SQLite DB layer with bids table | ✅ PASS | 4 tests passing (3 db + 1 health)
 
 --- LOG END ---
 ```
