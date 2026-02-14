@@ -4,6 +4,7 @@ import { createBid, downloadPdf } from './api';
 import BidForm from './components/BidForm';
 import BidPreview from './components/BidPreview';
 import { LoadingState, ErrorState } from './components/LoadingState';
+import ModelSelector from './components/ModelSelector';
 
 function App() {
   const [currentBid, setCurrentBid] = useState<BidResponse | null>(null);
@@ -51,6 +52,13 @@ function App() {
       <header>
         <h1>BidForge</h1>
         <p>AI-Powered Bid Generator for Alaska Contractors</p>
+        {!currentBid && (
+          <ModelSelector
+            value={modelProvider}
+            onChange={setModelProvider}
+            disabled={isLoading}
+          />
+        )}
       </header>
       <main>
         {error && (
