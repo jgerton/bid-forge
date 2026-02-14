@@ -49,6 +49,39 @@ describe('Prompt Template', () => {
       expect(SYSTEM_PROMPT).toContain('contingency');
       expect(SYSTEM_PROMPT).toContain('Never fabricate');
     });
+
+    it('contains Alaska labor rates reference data', () => {
+      expect(SYSTEM_PROMPT).toContain('LABOR RATES');
+      expect(SYSTEM_PROMPT).toContain('General Laborer: $35-55/hr');
+      expect(SYSTEM_PROMPT).toContain('Electrician: $75-110/hr');
+      expect(SYSTEM_PROMPT).toContain('Plumber: $80-120/hr');
+      expect(SYSTEM_PROMPT).toContain('Carpenter / Framer: $55-85/hr');
+    });
+
+    it('contains material cost multipliers', () => {
+      expect(SYSTEM_PROMPT).toContain('MATERIAL COST MULTIPLIERS');
+      expect(SYSTEM_PROMPT).toContain('Lumber/Framing: 1.15x - 1.35x');
+      expect(SYSTEM_PROMPT).toContain('Countertops (granite/quartz): 1.20x - 1.35x');
+    });
+
+    it('contains cost per square foot benchmarks', () => {
+      expect(SYSTEM_PROMPT).toContain('COST PER SQUARE FOOT BENCHMARKS');
+      expect(SYSTEM_PROMPT).toContain('Kitchen remodel (mid-range): $150-250/sq ft');
+      expect(SYSTEM_PROMPT).toContain('Bathroom remodel (mid-range): $200-350/sq ft');
+      expect(SYSTEM_PROMPT).toContain('Basement finish: $80-150/sq ft');
+    });
+
+    it('contains permit cost data', () => {
+      expect(SYSTEM_PROMPT).toContain('PERMIT COSTS');
+      expect(SYSTEM_PROMPT).toContain('Building Permit: $500-6,000');
+      expect(SYSTEM_PROMPT).toContain('Electrical Permit: $75-300');
+    });
+
+    it('contains payment schedule reference', () => {
+      expect(SYSTEM_PROMPT).toContain('STANDARD PAYMENT SCHEDULE');
+      expect(SYSTEM_PROMPT).toContain('Deposit: 10-15%');
+      expect(SYSTEM_PROMPT).toContain('Final payment: 5-10%');
+    });
   });
 
   describe('buildUserPrompt', () => {
@@ -98,7 +131,7 @@ describe('Prompt Template', () => {
 
     it('includes Alaska pricing context', () => {
       const prompt = buildUserPrompt(sampleRequest);
-      expect(prompt).toContain('Alaska');
+      expect(prompt).toContain('ALASKA CONSTRUCTION COST REFERENCE');
       expect(prompt).toContain('15-30%');
     });
   });

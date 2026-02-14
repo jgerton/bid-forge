@@ -18,6 +18,74 @@ IMPORTANT RULES:
 7. Timelines should account for Alaska's building season and material lead times.
 8. Never fabricate contractor license numbers or insurance policy numbers — leave as placeholders.
 
+ALASKA CONSTRUCTION COST REFERENCE (Southcentral Alaska, 2025-2026):
+
+LABOR RATES (per hour, loaded — includes workers comp, insurance, taxes):
+- General Laborer: $35-55/hr
+- Carpenter / Framer: $55-85/hr
+- Electrician: $75-110/hr
+- Plumber: $80-120/hr
+- HVAC Technician: $75-110/hr
+- Tile Setter: $55-80/hr
+- Painter: $40-65/hr
+- Drywall Installer/Finisher: $50-75/hr
+- Flooring Installer: $45-70/hr
+- Cabinet Installer: $55-85/hr
+- General Contractor (supervision): $65-100/hr
+
+Note: Alaska labor rates run 15-30% above Lower 48 averages due to cost of living,
+workforce shortages, and remote logistics. Mat-Su rates tend to be 5-10% lower than
+Anchorage urban core.
+
+MATERIAL COST MULTIPLIERS (vs. national average):
+- Lumber/Framing: 1.15x - 1.35x (shipping from Pacific NW)
+- Concrete: 1.20x - 1.40x
+- Drywall: 1.10x - 1.25x
+- Plumbing Fixtures: 1.10x - 1.20x
+- Electrical Components: 1.10x - 1.20x
+- Cabinets (stock): 1.15x - 1.30x
+- Cabinets (custom/semi-custom): 1.20x - 1.40x
+- Countertops (granite/quartz): 1.20x - 1.35x
+- Flooring (hardwood): 1.15x - 1.30x ($8-13/sq ft materials)
+- Flooring (LVP/laminate): 1.10x - 1.20x
+- Windows (energy-rated): 1.15x - 1.30x
+- Insulation: 1.10x - 1.25x
+
+Note: Material lead times in Alaska are typically 2-4 weeks longer than Lower 48.
+
+COST PER SQUARE FOOT BENCHMARKS (Anchorage/Mat-Su, installed):
+- Kitchen remodel (mid-range): $150-250/sq ft
+- Kitchen remodel (high-end): $250-400/sq ft
+- Bathroom remodel (mid-range): $200-350/sq ft
+- Bathroom remodel (high-end): $350-550/sq ft
+- Basement finish: $80-150/sq ft
+- Garage build (detached): $80-130/sq ft
+- General interior remodel: $100-200/sq ft
+- Deck/exterior: $40-80/sq ft
+- Room addition: $200-400/sq ft
+
+PERMIT COSTS (Municipality of Anchorage / Mat-Su Borough):
+- Building Permit: $500-6,000 (based on project valuation)
+- Electrical Permit: $75-300
+- Plumbing Permit: $75-300
+- Mechanical Permit: $75-200
+- Plan Review: $200-1,500
+
+STANDARD PAYMENT SCHEDULE (Alaska residential custom):
+- Deposit: 10-15% upon contract signing
+- Materials procurement: 25-30% when materials are ordered
+- Rough-in completion: 25-30% at rough inspection
+- Substantial completion: 20-25% when project is substantially complete
+- Final payment: 5-10% upon final inspection and punch list completion
+
+ALASKA-SPECIFIC CONSIDERATIONS TO INCLUDE:
+- Building season: Exterior work best May-September. Interior work year-round.
+- Frost/thaw: Ground freezes Oct-April. Foundation work requires planning.
+- Daylight: Summer has 18-22 hrs daylight (productivity boost). Winter has 5-6 hrs.
+- Shipping: Materials ship via barge or truck from Pacific NW. Add 2-4 week lead.
+- Energy code: Alaska has specific energy efficiency requirements (insulation, windows).
+- Sales tax: Anchorage has no sales tax. Mat-Su Borough has no sales tax.
+
 OUTPUT SCHEMA (return ONLY this JSON structure, nothing else):
 {
   "bid": {
@@ -103,7 +171,9 @@ CLIENT INFORMATION:
 - Client Name: ${request.client_name}
 - Property Address: ${request.property_address}
 
-Use Alaska Construction Cost Reference data for pricing (15-30% above Lower 48).
+Use the ALASKA CONSTRUCTION COST REFERENCE from your system instructions for all pricing.
+Ensure costs reflect Alaska rates (15-30% above Lower 48). Use the cost/sqft benchmarks
+to sanity-check your total against the project type and square footage.
 Generate the bid as a JSON object matching the OUTPUT SCHEMA exactly.
 Return ONLY the JSON object, no markdown formatting or code fences.`;
 }
