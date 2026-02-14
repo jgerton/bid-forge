@@ -116,13 +116,13 @@ Build a working MVP that lets small residential contractors (kitchen/bath/garage
 
 | # | Task | Status | Tests |
 |---|------|--------|-------|
-| 4.1 | Refine prompt template with realistic Alaska cost data | ⬜ TODO | Output quality check |
-| 4.2 | Add bid editing — user can modify line items before PDF export | ⬜ TODO | Edit + save test |
-| 4.3 | Add company info header (contractor name, license #, contact) | ⬜ TODO | Render test |
-| 4.4 | Add terms & conditions section (configurable template) | ⬜ TODO | Template test |
-| 4.5 | Style the frontend (clean, professional — contractors, not devs) | ⬜ TODO | Visual review |
-| 4.6 | Add bid history list (view past bids) | ⬜ TODO | List render test |
-| 4.7 | End-to-end smoke test — full flow with real AI | ⬜ TODO | E2E test |
+| 4.1 | Refine prompt template with realistic Alaska cost data | ✅ DONE | Output quality check |
+| 4.2 | Add bid editing — user can modify line items before PDF export | ✅ DONE | Edit + save test |
+| 4.3 | Add company info header (contractor name, license #, contact) | ✅ DONE | Render test |
+| 4.4 | Add terms & conditions section (configurable template) | ✅ DONE | Template test |
+| 4.5 | Style the frontend (clean, professional — contractors, not devs) | ✅ DONE | Visual review |
+| 4.6 | Add bid history list (view past bids) | ✅ DONE | List render test |
+| 4.7 | End-to-end smoke test — full flow with real AI | ✅ DONE | E2E test |
 
 **Phase 4 Gate:** A contractor could look at this and see a tool they'd actually use. All tests pass. MVP complete.
 
@@ -349,6 +349,15 @@ DB_PATH=./data/bidforge.db
 [2026-02-14 04:25] | 3.7 | Added ModelSelector dropdown | ✅ PASS | 85 tests passing (60 server + 25 client)
 [2026-02-14 04:26] | 3.8 | Added Vite proxy config tests | ✅ PASS | 87 tests passing (60 server + 27 client)
 [2026-02-14 04:26] | GATE | Phase 3 COMPLETE | ✅ ALL PASS | All 8 tasks done, 87 tests pass, frontend wired to backend
+
+[2026-02-14 04:30] | 4.1 | Embedded Alaska cost reference data in system prompt | ✅ PASS | 92 tests passing (65 server + 27 client), 5 new prompt tests
+[2026-02-14 04:32] | 4.2 | Added bid editing with PUT endpoint + editable line items | ✅ PASS | 98 tests passing (68 server + 30 client), 6 new tests
+[2026-02-14 04:33] | 4.3 | Added company info header to bid preview + PDF | ✅ PASS | 99 tests passing (68 server + 31 client), 1 new test
+[2026-02-14 04:35] | 4.4 | Added editable terms & conditions with add/remove | ✅ PASS | 102 tests passing (68 server + 34 client), 3 new tests
+[2026-02-14 04:36] | 4.5 | Added professional CSS styling (navy/rust, responsive) | ✅ PASS | 102 tests passing (68 server + 34 client), no regressions
+[2026-02-14 04:38] | 4.6 | Added bid history list with GET /api/bids | ✅ PASS | 107 tests passing (70 server + 37 client), 5 new tests
+[2026-02-14 04:39] | 4.7 | Added E2E smoke test — full bid lifecycle | ✅ PASS | 109 tests passing (72 server + 37 client), 2 new E2E tests
+[2026-02-14 04:39] | GATE | Phase 4 COMPLETE | ✅ ALL PASS | All 7 tasks done, 109 tests pass, MVP complete
 
 --- LOG END ---
 ```
