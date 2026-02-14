@@ -3,6 +3,7 @@ import type { Request, Response } from 'express';
 import type Database from 'better-sqlite3';
 import { insertBid, getBidById } from '../db.js';
 import { getAdapter } from '../adapters/index.js';
+import { withRetry } from '../adapters/retry.js';
 import { generatePdf } from '../pdf/generator.js';
 import type { BidRequest } from '../types.js';
 
@@ -46,7 +47,10 @@ export function createBidsRouter(db: Database.Database): Router {
 
     try {
       const adapter = getAdapter(provider);
-      const bidDocument = await adapter.generateBid(bidRequest);
+      const bidDocument = await withRetry(
+        () => adapter.generateBid(bidRequest),
+        { maxRetries: 2, baseDelayMs: 1000 }
+      );
       const result = insertBid(db, bidRequest, bidDocument, adapter.provider);
       res.status(201).json(result);
     } catch (err) {
