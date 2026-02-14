@@ -1,0 +1,67 @@
+import { Router } from 'express';
+import type { Request, Response } from 'express';
+import type Database from 'better-sqlite3';
+import { insertBid, getBidById } from '../db.js';
+import { getAdapter } from '../adapters/index.js';
+import type { BidRequest } from '../types.js';
+
+const REQUIRED_FIELDS: (keyof BidRequest)[] = [
+  'project_type',
+  'project_description',
+  'project_location',
+  'square_footage',
+  'room_count',
+  'start_date',
+  'contractor_name',
+  'contractor_license',
+  'contractor_phone',
+  'contractor_email',
+  'contractor_address',
+  'client_name',
+  'property_address',
+];
+
+export function createBidsRouter(db: Database.Database): Router {
+  const router = Router();
+
+  router.post('/', async (req: Request, res: Response) => {
+    const body = req.body as Partial<BidRequest>;
+
+    const missing = REQUIRED_FIELDS.filter((f) => {
+      const val = body[f];
+      return val === undefined || val === null || val === '';
+    });
+
+    if (missing.length > 0) {
+      res.status(400).json({
+        error: 'Missing required fields',
+        missing,
+      });
+      return;
+    }
+
+    const bidRequest = body as BidRequest;
+    const provider = bidRequest.model_provider || process.env.MODEL_PROVIDER || 'mock';
+
+    try {
+      const adapter = getAdapter(provider);
+      const bidDocument = await adapter.generateBid(bidRequest);
+      const result = insertBid(db, bidRequest, bidDocument, adapter.provider);
+      res.status(201).json(result);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Unknown error';
+      res.status(500).json({ error: 'Failed to generate bid', details: message });
+    }
+  });
+
+  router.get('/:id', (req: Request, res: Response) => {
+    const bid = getBidById(db, req.params.id);
+    if (!bid) {
+      res.status(404).json({ error: 'Bid not found' });
+      return;
+    }
+    res.json(bid);
+  });
+
+  return router;
+}
