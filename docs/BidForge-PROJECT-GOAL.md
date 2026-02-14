@@ -100,14 +100,14 @@ Build a working MVP that lets small residential contractors (kitchen/bath/garage
 
 | # | Task | Status | Tests |
 |---|------|--------|-------|
-| 3.1 | Scaffold React + Vite + TypeScript in `client/` | ⬜ TODO | N/A |
-| 3.2 | Create project intake form component (project type, sqft, rooms, location, notes) | ⬜ TODO | Render test |
-| 3.3 | Create bid preview component (renders AI output as formatted document) | ⬜ TODO | Render test |
-| 3.4 | Wire form submission to `POST /api/bids` | ⬜ TODO | Integration test |
-| 3.5 | Add loading state + error handling UI | ⬜ TODO | State tests |
-| 3.6 | Add PDF download button wired to `/api/bids/:id/pdf` | ⬜ TODO | Click handler test |
-| 3.7 | Add model selector (dropdown: Claude / OpenAI) | ⬜ TODO | Render test |
-| 3.8 | Configure Vite proxy to backend on port 5051 | ⬜ TODO | Proxy test |
+| 3.1 | Scaffold React + Vite + TypeScript in `client/` | ✅ DONE | 2 App render tests |
+| 3.2 | Create project intake form component (project type, sqft, rooms, location, notes) | ✅ DONE | Render test |
+| 3.3 | Create bid preview component (renders AI output as formatted document) | ✅ DONE | Render test |
+| 3.4 | Wire form submission to `POST /api/bids` | ✅ DONE | Integration test |
+| 3.5 | Add loading state + error handling UI | ✅ DONE | State tests |
+| 3.6 | Add PDF download button wired to `/api/bids/:id/pdf` | ✅ DONE | Click handler test |
+| 3.7 | Add model selector (dropdown: Claude / OpenAI) | ✅ DONE | Render test |
+| 3.8 | Configure Vite proxy to backend on port 5051 | ✅ DONE | Proxy test |
 
 **Phase 3 Gate:** End-to-end flow works: fill form → submit → see bid → download PDF. All tests pass.
 
@@ -339,6 +339,16 @@ DB_PATH=./data/bidforge.db
 [2026-02-14 04:11] | 2.5 | Added error handling with classifyError + typed errors | ✅ PASS | 54 tests passing (10 new error tests)
 [2026-02-14 04:13] | 2.6 | Added retry logic with exponential backoff | ✅ PASS | 60 tests passing (6 new retry tests)
 [2026-02-14 04:13] | GATE | Phase 2 COMPLETE | ✅ ALL PASS | All 6 tasks done, 60 tests pass, adapters work with error handling + retry
+
+[2026-02-14 04:18] | 3.1 | Scaffolded React+Vite+TS client | ✅ PASS | 62 tests passing (60 server + 2 client), port 5050, proxy configured
+[2026-02-14 04:20] | 3.2 | Created BidForm component with validation | ✅ PASS | 65 tests passing (60 server + 5 client)
+[2026-02-14 04:21] | 3.3 | Created BidPreview component | ✅ PASS | 68 tests passing (60 server + 8 client)
+[2026-02-14 04:22] | 3.4 | Wired form to POST /api/bids with API client | ✅ PASS | 71 tests passing (60 server + 11 client)
+[2026-02-14 04:23] | 3.5 | Added LoadingState + ErrorState components | ✅ PASS | 78 tests passing (60 server + 18 client)
+[2026-02-14 04:24] | 3.6 | Added PDF download button tests | ✅ PASS | 81 tests passing (60 server + 21 client)
+[2026-02-14 04:25] | 3.7 | Added ModelSelector dropdown | ✅ PASS | 85 tests passing (60 server + 25 client)
+[2026-02-14 04:26] | 3.8 | Added Vite proxy config tests | ✅ PASS | 87 tests passing (60 server + 27 client)
+[2026-02-14 04:26] | GATE | Phase 3 COMPLETE | ✅ ALL PASS | All 8 tasks done, 87 tests pass, frontend wired to backend
 
 --- LOG END ---
 ```
