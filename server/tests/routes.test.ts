@@ -94,4 +94,35 @@ describe('Bid Routes', () => {
       expect(res.body.error).toBe('Bid not found');
     });
   });
+
+  describe('GET /api/models', () => {
+    it('returns list of available providers', async () => {
+      const res = await request(app)
+        .get('/api/models')
+        .expect(200);
+
+      expect(res.body.providers).toBeDefined();
+      expect(Array.isArray(res.body.providers)).toBe(true);
+      expect(res.body.providers.length).toBe(3);
+
+      const mock = res.body.providers.find(
+        (p: { id: string }) => p.id === 'mock'
+      );
+      expect(mock).toBeDefined();
+      expect(mock.name).toBe('Mock (Development)');
+      expect(mock.available).toBe(true);
+
+      const anthropic = res.body.providers.find(
+        (p: { id: string }) => p.id === 'anthropic'
+      );
+      expect(anthropic).toBeDefined();
+
+      const openai = res.body.providers.find(
+        (p: { id: string }) => p.id === 'openai'
+      );
+      expect(openai).toBeDefined();
+
+      expect(res.body.current).toBeDefined();
+    });
+  });
 });

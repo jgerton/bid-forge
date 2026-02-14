@@ -2,6 +2,7 @@ import express from 'express';
 import cors from 'cors';
 import { createDb } from './db.js';
 import { createBidsRouter } from './routes/bids.js';
+import { createModelsRouter } from './routes/models.js';
 
 const app = express();
 const PORT = process.env.PORT ? parseInt(process.env.PORT, 10) : 5051;
@@ -19,6 +20,7 @@ app.get('/api/health', (_req, res) => {
 if (process.env.NODE_ENV !== 'test') {
   const db = createDb(DB_PATH);
   app.use('/api/bids', createBidsRouter(db));
+  app.use('/api/models', createModelsRouter());
 
   app.listen(PORT, () => {
     console.log(`BidForge server running on port ${PORT}`);
@@ -39,6 +41,7 @@ export function createTestApp() {
 
   const db = createDb(':memory:');
   testApp.use('/api/bids', createBidsRouter(db));
+  testApp.use('/api/models', createModelsRouter());
 
   return { app: testApp, db };
 }

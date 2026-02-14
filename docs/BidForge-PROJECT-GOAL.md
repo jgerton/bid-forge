@@ -77,7 +77,7 @@ Build a working MVP that lets small residential contractors (kitchen/bath/garage
 | 1.5 | Implement `POST /api/bids` — accept project details, call adapter, store result | ✅ DONE | Integration test |
 | 1.6 | Implement `GET /api/bids/:id` — retrieve stored bid | ✅ DONE | Integration test |
 | 1.7 | Implement `GET /api/bids/:id/pdf` — generate PDF from stored bid | ✅ DONE | PDF output test |
-| 1.8 | Implement `GET /api/models` — return available providers | ⬜ TODO | Unit test |
+| 1.8 | Implement `GET /api/models` — return available providers | ✅ DONE | Unit test |
 
 **Phase 1 Gate:** All endpoints return correct responses with mock data. All tests pass.
 
@@ -330,6 +330,8 @@ DB_PATH=./data/bidforge.db
 [2026-02-14 03:47] | 1.5 | Implemented POST /api/bids route | ✅ PASS | 15 tests passing
 [2026-02-14 03:47] | 1.6 | Implemented GET /api/bids/:id route | ✅ PASS | 15 tests passing (routes + adapters + db + health)
 [2026-02-14 03:49] | 1.7 | Implemented PDF generation + GET /api/bids/:id/pdf | ✅ PASS | 20 tests passing
+[2026-02-14 03:50] | 1.8 | Implemented GET /api/models | ✅ PASS | 21 tests passing
+[2026-02-14 03:50] | GATE | Phase 1 COMPLETE | ✅ ALL PASS | All 8 tasks done, 21 tests pass, all endpoints working with mock data
 
 --- LOG END ---
 ```
