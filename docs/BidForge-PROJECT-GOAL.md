@@ -76,7 +76,7 @@ Build a working MVP that lets small residential contractors (kitchen/bath/garage
 | 1.4 | Create AI adapter interface + MockAdapter (returns hardcoded bid) | ✅ DONE | Adapter test |
 | 1.5 | Implement `POST /api/bids` — accept project details, call adapter, store result | ✅ DONE | Integration test |
 | 1.6 | Implement `GET /api/bids/:id` — retrieve stored bid | ✅ DONE | Integration test |
-| 1.7 | Implement `GET /api/bids/:id/pdf` — generate PDF from stored bid | ⬜ TODO | PDF output test |
+| 1.7 | Implement `GET /api/bids/:id/pdf` — generate PDF from stored bid | ✅ DONE | PDF output test |
 | 1.8 | Implement `GET /api/models` — return available providers | ⬜ TODO | Unit test |
 
 **Phase 1 Gate:** All endpoints return correct responses with mock data. All tests pass.
@@ -329,6 +329,7 @@ DB_PATH=./data/bidforge.db
 [2026-02-14 03:46] | 1.4 | Created AI adapter interface + MockAdapter | ✅ PASS | 10 tests passing (6 adapter + 3 db + 1 health)
 [2026-02-14 03:47] | 1.5 | Implemented POST /api/bids route | ✅ PASS | 15 tests passing
 [2026-02-14 03:47] | 1.6 | Implemented GET /api/bids/:id route | ✅ PASS | 15 tests passing (routes + adapters + db + health)
+[2026-02-14 03:49] | 1.7 | Implemented PDF generation + GET /api/bids/:id/pdf | ✅ PASS | 20 tests passing
 
 --- LOG END ---
 ```

@@ -3,6 +3,7 @@ import type { Request, Response } from 'express';
 import type Database from 'better-sqlite3';
 import { insertBid, getBidById } from '../db.js';
 import { getAdapter } from '../adapters/index.js';
+import { generatePdf } from '../pdf/generator.js';
 import type { BidRequest } from '../types.js';
 
 const REQUIRED_FIELDS: (keyof BidRequest)[] = [
@@ -61,6 +62,27 @@ export function createBidsRouter(db: Database.Database): Router {
       return;
     }
     res.json(bid);
+  });
+
+  router.get('/:id/pdf', async (req: Request, res: Response) => {
+    const bid = getBidById(db, req.params.id);
+    if (!bid) {
+      res.status(404).json({ error: 'Bid not found' });
+      return;
+    }
+
+    try {
+      const pdfBuffer = await generatePdf(bid.output);
+      res.setHeader('Content-Type', 'application/pdf');
+      res.setHeader(
+        'Content-Disposition',
+        `attachment; filename="bid-${bid.output.bid_number}.pdf"`
+      );
+      res.send(pdfBuffer);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Unknown error';
+      res.status(500).json({ error: 'Failed to generate PDF', details: message });
+    }
   });
 
   return router;
